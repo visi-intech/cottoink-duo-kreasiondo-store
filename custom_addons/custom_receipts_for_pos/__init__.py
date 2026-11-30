@@ -21,3 +21,18 @@
 #
 ################################################################################
 from . import models
+
+
+def post_init_hook(env):
+    """Saat modul di-INSTALL: pasang template 'POSVIT 58mm' ke semua POS.
+
+    Hanya jalan sekali saat install (bukan saat upgrade), jadi pilihan
+    template per POS yang dibuat belakangan tidak akan di-reset.
+    """
+    design = env.ref('custom_receipts_for_pos.pos_receipt_posvit_default',
+                     raise_if_not_found=False)
+    if design:
+        env['pos.config'].with_context(active_test=False).search([]).write({
+            'is_custom_receipt': True,
+            'receipt_design': design.id,
+        })

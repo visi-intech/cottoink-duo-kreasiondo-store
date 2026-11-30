@@ -20,7 +20,7 @@
 #    along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
 ################################################################################
-from odoo import fields, models
+from odoo import api, fields, models
 
 
 class PosConfig(models.Model):
@@ -31,11 +31,28 @@ class PosConfig(models.Model):
     _inherit = 'pos.config'
 
     receipt_design = fields.Many2one('pos.receipt', string='Receipt Design',
+                                     default=lambda self: self._default_receipt_design(),
                                      help='Choose any receipt design')
     design_receipt = fields.Text(related='receipt_design.design_receipt',
                                  string='Receipt XML')
     logo = fields.Binary(related='company_id.logo', string='Logo',
                          readonly=False)
-    is_custom_receipt = fields.Boolean(string='Is Custom Receipt',
+    is_custom_receipt = fields.Boolean(string='Is Custom Receipt', default=True,
                                        help='Indicates the receipt  design is '
                                             'custom or not')
+
+    # Header struk per POS (dibaca template lewat props.pos.config.*)
+    receipt_logo = fields.Binary(string='Logo Struk', attachment=True,
+                                 help='Logo di header struk POS ini. Kosong = tanpa logo.')
+    receipt_address = fields.Text(string='Alamat Struk',
+                                  help='Alamat di header struk POS ini (boleh beberapa baris). '
+                                       'Kosong = pakai alamat company.')
+    receipt_phone = fields.Char(string='No. Telp Struk',
+                                help='No. telepon di header struk POS ini. '
+                                     'Kosong = pakai no. telepon company.')
+
+    @api.model
+    def _default_receipt_design(self):
+        """POS baru otomatis memakai template default 'POSVIT 58mm'."""
+        return self.env.ref('custom_receipts_for_pos.pos_receipt_posvit_default',
+                            raise_if_not_found=False)

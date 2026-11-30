@@ -38,6 +38,7 @@
         'security/ir.model.access.csv',
         'data/pos_receipt_design1_data.xml',
         'data/pos_receipt_design2_data.xml',
+        'data/pos_receipt_posvit_data.xml',
         'views/pos_receipt_views.xml',
         'views/pos_config_views.xml'
     ],
@@ -49,6 +50,7 @@
     },
     'images': ['static/description/banner.png'],
     'license': 'AGPL-3',
+    'post_init_hook': 'post_init_hook',
     'installable': True,
     'auto_install': False,
     'application': False
