@@ -340,6 +340,14 @@ class PosSession(models.Model):
     # def _pos_ui_pos_order_line(self, params):
     #     return self._get_pos_ui_pos_order_line(params)
     
+    def _loader_params_pos_payment_method(self):
+        # is_card dipakai POS untuk memunculkan popup nomor kartu di layar payment
+        res = super()._loader_params_pos_payment_method()
+        fields_list = res['search_params'].setdefault('fields', [])
+        if 'is_card' not in fields_list:
+            fields_list.append('is_card')
+        return res
+
     def _loader_params_res_company(self):
         return {
             'search_params': {

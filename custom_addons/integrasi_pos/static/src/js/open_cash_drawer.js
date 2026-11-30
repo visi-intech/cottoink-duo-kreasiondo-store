@@ -963,7 +963,9 @@ patch(PaymentScreen.prototype, {
             
             this.numberBuffer.reset();
             
-            if (paymentMethod.type !== "cash") {
+            // Popup nomor kartu hanya untuk payment method dengan is_card = True
+            // (field di Payment Method). Sebelumnya: semua yang bukan cash.
+            if (paymentMethod.is_card) {
                 const { confirmed, payload } = await this.popup.add(NumericKeyboardPopup, {
                     title: "Input 4 Digit Terakhir Kartu",
                     maxLength: 4,

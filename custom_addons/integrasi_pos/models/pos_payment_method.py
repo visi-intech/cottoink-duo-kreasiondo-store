@@ -9,3 +9,9 @@ class PoSPaymentMethodInherit(models.Model):
 
     id_mc = fields.Char(string="ID MC", default=False)
     is_updated = fields.Boolean(string="Updated", tracking=True)
+    is_card = fields.Boolean(
+        string="Is Card",
+        default=False,
+        help="Kalau dicentang, kasir diminta mengisi nomor kartu (4 digit terakhir) "
+             "saat memilih payment method ini di POS.",
+    )
