@@ -1,7 +1,7 @@
 import logging
 import re
 
-from odoo import models, fields, api, _
+from odoo import models, fields, api, _, Command
 from odoo.exceptions import AccessError, UserError
 from odoo.tools import float_compare
 
@@ -65,16 +65,22 @@ class StockPicking(models.Model):
 
     # ------------------------------------------------------------------
     # Penomoran: TSOT/<kode WH>/<tahun>/00001 dan TSIN/<kode WH>/<tahun>/00001.
-    # Di Store kode WH diambil dari Destination Warehouse. Dokumen hasil sync dari MC membawa
-    # nomor MC (name sudah terisi) dan tidak diberi nomor baru di sini, supaya nomor Store = MC.
+    # Aturan kode WH (sama di MC dan Store):
+    #   TS Out -> kode Source Warehouse,  TS In -> kode Destination Warehouse.
+    # Dokumen hasil sync dari MC membawa nomor MC (name sudah terisi) dan tidak diberi nomor baru
+    # di sini, supaya nomor Store = MC.
     # ------------------------------------------------------------------
     @api.model
-    def _vit_ts_numbering_warehouse(self, vals, picking_type):
+    def _vit_ts_numbering_warehouse(self, vals, picking_type, is_ts_in=False):
         warehouse = self.env['stock.warehouse']
-        if vals.get('vit_ts_warehouse_dest_id'):
-            warehouse = warehouse.browse(vals['vit_ts_warehouse_dest_id'])
-        if not warehouse and vals.get('location_dest_id'):
-            warehouse = self.env['stock.location'].browse(vals['location_dest_id']).warehouse_id
+        if is_ts_in:
+            wh_field, loc_field = 'vit_ts_warehouse_dest_id', 'location_dest_id'
+        else:
+            wh_field, loc_field = 'vit_ts_source_warehouse_id', 'location_id'
+        if vals.get(wh_field):
+            warehouse = warehouse.browse(vals[wh_field])
+        if not warehouse and vals.get(loc_field):
+            warehouse = self.env['stock.location'].browse(vals[loc_field]).warehouse_id
         return warehouse or picking_type.warehouse_id
 
     @api.model
@@ -127,7 +133,7 @@ class StockPicking(models.Model):
             if not type_id:
                 continue
             picking_type = self.env['stock.picking.type'].browse(type_id)
-            # TS Out: isi Destination Warehouse dari target_location (sebelum penomoran memakainya)
+            # TS Out: isi Destination Warehouse dari target_location (dipakai alur TS In)
             if (vals.get('target_location') and not vals.get('vit_ts_warehouse_dest_id')
                     and self._vit_ts_type_matches(picking_type, TS_OUT_NAME)):
                 warehouse = self._vit_ts_match_stock_warehouse(
@@ -142,7 +148,8 @@ class StockPicking(models.Model):
                 prefix = 'TSIN'
             else:
                 continue
-            code = (self._vit_ts_numbering_warehouse(vals, picking_type).code or '').strip()
+            code = (self._vit_ts_numbering_warehouse(
+                vals, picking_type, is_ts_in=(prefix == 'TSIN')).code or '').strip()
             if code:  # tanpa kode WH: biarkan penomoran bawaan Odoo
                 vals['name'] = self._vit_ts_next_name(prefix, code, batch_counter)
         return super().create(vals_list)
@@ -194,6 +201,79 @@ class StockPicking(models.Model):
         if self.vit_ts_warehouse_dest_id and self.vit_ts_is_ts_out:
             warehouse = self.vit_ts_warehouse_dest_id
             self.location_dest_id = warehouse.location_transit or warehouse.lot_stock_id
+
+    # ------------------------------------------------------------------
+    # Scan barcode (hanya TS Out)
+    # ------------------------------------------------------------------
+    vit_ts_scan_barcode = fields.Char(
+        string='Scan Barcode', store=False, copy=False,
+        help="Scan barcode produk. Produk yang sama tidak menambah baris baru, hanya menambah "
+             "quantity baris yang sudah ada.")
+
+    def _vit_ts_scan_find_product(self, barcode):
+        """Cari product.product dari barcode (aktif, milik company dokumen atau tanpa company)."""
+        return self.env['product.product'].search([
+            ('barcode', '=', barcode),
+            '|', ('company_id', '=', False), ('company_id', '=', self.company_id.id or self.env.company.id),
+        ], limit=1)
+
+    @api.onchange('vit_ts_scan_barcode')
+    def _onchange_vit_ts_scan_barcode(self):
+        """Scan barcode di TS Out: produk yang sudah ada di baris -> quantity-nya +1 (satu scan =
+        satu unit dasar produk, dikonversi ke UoM baris); produk belum ada -> baris baru qty 1.
+
+        Kolom yang ditambah mengikuti kolom yang bisa diisi di form: saat Draft memakai Demand
+        (kolom Quantity disembunyikan Odoo), saat Waiting/Confirmed memakai Quantity.
+        Saat Ready/Done/Cancel scan ditolak (daftar produk memang dikunci)."""
+        barcode = (self.vit_ts_scan_barcode or '').strip()
+        if not barcode:
+            return
+        # Kosongkan input supaya scan berikutnya langsung bisa masuk.
+        self.vit_ts_scan_barcode = False
+        if not self.vit_ts_is_ts_out:
+            return
+
+        def warn(message):
+            return {'warning': {'title': _("Scan Barcode"), 'message': message}}
+
+        # Sama dengan aturan view dev_pos / integrasi_pos: daftar produk dikunci (readonly) saat
+        # status Ready dan Done. Scan tidak boleh melewati aturan itu.
+        if self.state in ('assigned', 'done', 'cancel'):
+            return warn(_("Produk tidak bisa ditambah lewat scan saat status dokumen %s.",
+                          dict(self._fields['state'].selection).get(self.state)))
+        if not self.location_id or not self.location_dest_id:
+            return warn(_("Isi Source dan Destination Location/Warehouse dulu sebelum scan."))
+        product = self._vit_ts_scan_find_product(barcode)
+        if not product:
+            return warn(_("Produk dengan barcode '%s' tidak ditemukan.", barcode))
+        if product.type == 'service':
+            return warn(_("%s adalah jasa (service), tidak bisa ditransfer.", product.display_name))
+
+        is_draft = self.state == 'draft'
+        moves = self.move_ids_without_package.filtered(
+            lambda m: m.product_id == product and m.state != 'cancel')
+        if moves:
+            move = moves[0]
+            qty = product.uom_id._compute_quantity(1.0, move.product_uom, round=False)
+            if is_draft:
+                move.product_uom_qty += qty
+            else:
+                move.quantity += qty
+            return
+        vals = {
+            'name': product.display_name,
+            'product_id': product.id,
+            'product_uom': product.uom_id.id,
+            'product_uom_qty': 1.0 if is_draft else 0.0,
+            'location_id': self.location_id.id,
+            'location_dest_id': self.location_dest_id.id,
+            'company_id': self.company_id.id,
+            'picking_type_id': self.picking_type_id.id,
+        }
+        if not is_draft:
+            # sama seperti baris yang ditambah manual setelah dokumen dikonfirmasi
+            vals.update(quantity=1.0, additional=True)
+        self.move_ids_without_package = [Command.create(vals)]
 
     def _vit_ts_get_ts_in(self):
         """TS In (non-cancel) yang merujuk ke nomor TS Out ini lewat field char."""
