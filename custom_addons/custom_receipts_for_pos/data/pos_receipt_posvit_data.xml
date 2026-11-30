@@ -147,6 +147,13 @@
                         </div>
                     </t>
 
+                    <!-- Salesperson per item (modul salesperson_pos_order_line) -->
+                    <t t-if="orderline.salesperson">
+                        <div style="font-size:6pt; font-weight:700; margin-top: 0.4mm; word-wrap: break-word;">
+                            SP: <t t-esc="orderline.salesperson"/>
+                        </div>
+                    </t>
+
                     <!-- Optional Customer Note -->
                     <t t-if="orderline.customerNote and orderline.customerNote != ''">
                         <div style="font-size:6pt; color:#666; margin-top: 0.4mm; word-wrap: break-word;">

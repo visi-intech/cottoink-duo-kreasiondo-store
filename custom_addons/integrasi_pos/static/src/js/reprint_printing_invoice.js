@@ -188,6 +188,7 @@ patch(ReprintReceiptScreen.prototype, {
                         discount: displayData.discount || line.get_discount?.() || line.discount,
                         full_product_name: line.get_full_product_name?.() || line.product?.display_name,
                         customerNote: displayData.customerNote || line.get_customer_note?.() || '',
+                        salesperson: displayData.salesperson || line.salesperson || '',
                         originalUnitPrice: displayData.originalUnitPrice || displayData.price
                     };
                 });
