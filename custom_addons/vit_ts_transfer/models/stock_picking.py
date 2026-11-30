@@ -65,16 +65,22 @@ class StockPicking(models.Model):
 
     # ------------------------------------------------------------------
     # Penomoran: TSOT/<kode WH>/<tahun>/00001 dan TSIN/<kode WH>/<tahun>/00001.
-    # Di Store kode WH diambil dari Destination Warehouse. Dokumen hasil sync dari MC membawa
-    # nomor MC (name sudah terisi) dan tidak diberi nomor baru di sini, supaya nomor Store = MC.
+    # Aturan kode WH (sama di MC dan Store):
+    #   TS Out -> kode Source Warehouse,  TS In -> kode Destination Warehouse.
+    # Dokumen hasil sync dari MC membawa nomor MC (name sudah terisi) dan tidak diberi nomor baru
+    # di sini, supaya nomor Store = MC.
     # ------------------------------------------------------------------
     @api.model
-    def _vit_ts_numbering_warehouse(self, vals, picking_type):
+    def _vit_ts_numbering_warehouse(self, vals, picking_type, is_ts_in=False):
         warehouse = self.env['stock.warehouse']
-        if vals.get('vit_ts_warehouse_dest_id'):
-            warehouse = warehouse.browse(vals['vit_ts_warehouse_dest_id'])
-        if not warehouse and vals.get('location_dest_id'):
-            warehouse = self.env['stock.location'].browse(vals['location_dest_id']).warehouse_id
+        if is_ts_in:
+            wh_field, loc_field = 'vit_ts_warehouse_dest_id', 'location_dest_id'
+        else:
+            wh_field, loc_field = 'vit_ts_source_warehouse_id', 'location_id'
+        if vals.get(wh_field):
+            warehouse = warehouse.browse(vals[wh_field])
+        if not warehouse and vals.get(loc_field):
+            warehouse = self.env['stock.location'].browse(vals[loc_field]).warehouse_id
         return warehouse or picking_type.warehouse_id
 
     @api.model
@@ -127,7 +133,7 @@ class StockPicking(models.Model):
             if not type_id:
                 continue
             picking_type = self.env['stock.picking.type'].browse(type_id)
-            # TS Out: isi Destination Warehouse dari target_location (sebelum penomoran memakainya)
+            # TS Out: isi Destination Warehouse dari target_location (dipakai alur TS In)
             if (vals.get('target_location') and not vals.get('vit_ts_warehouse_dest_id')
                     and self._vit_ts_type_matches(picking_type, TS_OUT_NAME)):
                 warehouse = self._vit_ts_match_stock_warehouse(
@@ -142,7 +148,8 @@ class StockPicking(models.Model):
                 prefix = 'TSIN'
             else:
                 continue
-            code = (self._vit_ts_numbering_warehouse(vals, picking_type).code or '').strip()
+            code = (self._vit_ts_numbering_warehouse(
+                vals, picking_type, is_ts_in=(prefix == 'TSIN')).code or '').strip()
             if code:  # tanpa kode WH: biarkan penomoran bawaan Odoo
                 vals['name'] = self._vit_ts_next_name(prefix, code, batch_counter)
         return super().create(vals_list)
