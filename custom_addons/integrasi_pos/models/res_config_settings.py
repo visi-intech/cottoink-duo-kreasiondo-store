@@ -2,7 +2,11 @@ from odoo import models, fields, api
 import json
 
 class ResConfigSettings(models.TransientModel):
-    # Dummy fields untuk mencegah crash setelah pos_receipt_extend dihapus
+    _inherit = 'res.config.settings'
+
+    # Field bekas modul pos_receipt_extend (sudah dihapus dari repo). View settings lamanya
+    # masih tersimpan di DB dan masih mereferensikan field ini, jadi field harus tetap ada
+    # supaya halaman Settings bisa dibuka. Hapus blok ini setelah view yatimnya dibersihkan.
     customer_details = fields.Boolean(string="Customer Details", config_parameter="pos_receipt_extend.customer_details")
     customer_name = fields.Boolean(string="Customer Name", config_parameter="pos_receipt_extend.customer_name")
     customer_address = fields.Boolean(string="Customer Address", config_parameter="pos_receipt_extend.customer_address")
@@ -10,8 +14,6 @@ class ResConfigSettings(models.TransientModel):
     customer_phone = fields.Boolean(string="Customer Phone", config_parameter="pos_receipt_extend.customer_phone")
     customer_email = fields.Boolean(string="Customer Email", config_parameter="pos_receipt_extend.customer_email")
     customer_vat = fields.Boolean(string="Customer Vat", config_parameter="pos_receipt_extend.customer_vat")
-
-    _inherit = 'res.config.settings'
 
     manager_validation = fields.Boolean("Manager Validation", config_parameter="pos.manager_validation", help="Enable manager validation for specific actions.")
     manager_id = fields.Many2one('hr.employee', string="Manager", help="Select a manager for validation.")
