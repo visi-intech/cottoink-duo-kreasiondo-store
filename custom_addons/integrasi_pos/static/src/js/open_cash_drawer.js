@@ -10,6 +10,8 @@ import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/
 import { ConnectionLostError } from "@web/core/network/rpc_service";
 import { Orderline } from "@point_of_sale/app/store/models";
 import { Order } from "@point_of_sale/app/store/models";
+import { TextInputPopup } from "@point_of_sale/app/utils/input_popups/text_input_popup";
+import { _t } from "@web/core/l10n/translation";
 
 // ========== PATCH UNTUK HARGA ASLI ==========
 
@@ -984,7 +986,33 @@ patch(PaymentScreen.prototype, {
                     return false;
                 }
             }
-            
+
+            // Popup keterangan untuk payment method dengan is_voucher = True.
+            // Disimpan di payment line → pos.payment.vit_voucher_note (lihat voucher_note.js).
+            if (paymentMethod.is_voucher) {
+                const { confirmed, payload } = await this.popup.add(TextInputPopup, {
+                    title: _t("Keterangan Voucher"),
+                    placeholder: _t("Contoh: nomor voucher / nama penerbit"),
+                    startingValue: "",
+                });
+                const note = (payload || "").trim();
+                if (!confirmed || !note) {
+                    if (paymentLine) {
+                        this.currentOrder.remove_paymentline(paymentLine);
+                    }
+                    if (confirmed && !note) {
+                        await this.popup.add(ErrorPopup, {
+                            title: _t("Keterangan wajib diisi"),
+                            body: _t("Isi keterangan voucher untuk memakai payment method %s.", paymentMethod.name),
+                        });
+                    }
+                    return false;
+                }
+                if (paymentLine) {
+                    paymentLine.vit_voucher_note = note;
+                }
+            }
+
             return true;
         } else {
             await this.popup.add(ErrorPopup, {

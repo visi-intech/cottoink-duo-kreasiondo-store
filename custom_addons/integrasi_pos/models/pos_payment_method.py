@@ -15,3 +15,9 @@ class PoSPaymentMethodInherit(models.Model):
         help="Kalau dicentang, kasir diminta mengisi nomor kartu (4 digit terakhir) "
              "saat memilih payment method ini di POS.",
     )
+    is_voucher = fields.Boolean(
+        string="Is Voucher",
+        default=False,
+        help="Kalau dicentang, kasir diminta mengisi keterangan (mis. nomor voucher) "
+             "saat memilih payment method ini di POS. Keterangan disimpan di payment line.",
+    )

@@ -341,11 +341,12 @@ class PosSession(models.Model):
     #     return self._get_pos_ui_pos_order_line(params)
     
     def _loader_params_pos_payment_method(self):
-        # is_card dipakai POS untuk memunculkan popup nomor kartu di layar payment
+        # is_card / is_voucher dipakai POS untuk memunculkan popup di layar payment
         res = super()._loader_params_pos_payment_method()
         fields_list = res['search_params'].setdefault('fields', [])
-        if 'is_card' not in fields_list:
-            fields_list.append('is_card')
+        for fname in ('is_card', 'is_voucher'):
+            if fname not in fields_list:
+                fields_list.append(fname)
         return res
 
     def _loader_params_res_company(self):
