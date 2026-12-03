@@ -18,6 +18,7 @@
         'views/stock_picking_view.xml',
         'views/pos_session_view.xml',
         'views/pos_order_view.xml',
+        'reports/pos_order_shipping_label.xml',
         'views/master_warehouse_view.xml',
         'views/stock_move_line_view.xml',
         'views/pos_config_view.xml',
