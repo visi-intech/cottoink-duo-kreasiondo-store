@@ -1,8 +1,8 @@
-# Auto deploy ke server Store (172.16.186.3, 172.16.186.4 & 172.16.186.88)
+# Auto deploy ke server Store (172.16.186.3 & 172.16.186.4)
 # Tiap server punya self-hosted runner sendiri:
 #   172.16.186.3  -> label: store-186-3
 #   172.16.186.4  -> label: store-186-4
-#   172.16.186.88 -> label: store-186-88
+#   172.16.186.88 -> label: store-186-88 (belum aktif, lihat matrix)
 name: Deploy Store
 
 on:
@@ -40,14 +40,15 @@ jobs:
             odoo_service: 'odoo-server-17.0'
             odoo_db: 'cdk_bdg_testing'
             port: 8069
-          - name: Store 172.16.186.88
-            label: store-186-88
-            # TODO: sesuaikan dengan instalasi Odoo di PC 172.16.186.88
-            odoo_dir: 'C:\Program Files\Odoo 17.0'
-            addons_target: 'C:\Program Files\Odoo 17.0\server\custom_addon\cottoink-duo-kreasiondo-store\custom_addons'
-            odoo_service: 'odoo-server-17.0'
-            odoo_db: 'TODO_nama_database'
-            port: 8069
+          # Store 172.16.186.88 BELUM diaktifkan. Hapus tanda # di bawah setelah
+          # self-hosted runner (label store-186-88) terdaftar & nilai TODO diisi.
+          # - name: Store 172.16.186.88
+          #   label: store-186-88
+          #   odoo_dir: 'C:\Program Files\Odoo 17.0'
+          #   addons_target: 'C:\Program Files\Odoo 17.0\server\custom_addon\cottoink-duo-kreasiondo-store\custom_addons'
+          #   odoo_service: 'odoo-server-17.0'
+          #   odoo_db: 'TODO_nama_database'
+          #   port: 8069
     env:
       ODOO_DIR: ${{ matrix.odoo_dir }}
       ADDONS_TARGET: ${{ matrix.addons_target }}
