@@ -169,7 +169,6 @@
             # 'integrasi_pos/static/src/js/loyalty_program_model.js',
             # 'integrasi_pos/static/src/js/product_loading_pos.js',
             'integrasi_pos/static/src/css/pop_up.css',
-            'integrasi_pos/static/src/css/login_page.css',
             'integrasi_pos/static/src/css/custom_numpad.css',
             'integrasi_pos/static/src/css/keyboard.css',
             'integrasi_pos/static/src/css/customer_display.css',
@@ -179,6 +178,10 @@
             'integrasi_pos/static/src/scss/pos_stock_no_negative.scss',
             'integrasi_pos/static/src/css/redeem_point.css',
             # 'integrasi_pos/static/src/css/selection_pop_up_barcode.css',
+        ],
+        # Halaman login (web.login_layout) memakai bundle frontend, bukan backend / POS
+        'web.assets_frontend': [
+            'integrasi_pos/static/src/css/login_page.css',
         ],
         'web.assets_backend': [
             'integrasi_pos/static/src/js/web_title.js',
