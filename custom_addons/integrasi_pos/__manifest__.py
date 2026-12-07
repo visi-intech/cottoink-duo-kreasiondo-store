@@ -11,7 +11,6 @@
     'author': "Visi Intech",
     'depends': ['web', 'base', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'contacts', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr'],
     'data': [
-        'views/posvit_branding_templates.xml',
         'security/ir.model.access.csv',
         'views/res_partner_view.xml',
         'views/log_note_view.xml',
@@ -71,13 +70,11 @@
         'views/customer_group_view.xml',
         'views/merchandise_category_view.xml',
         'views/login_page.xml',
-        'views/about_posvit_view.xml',
         # 'views/favicon_pos.xml',
         # 'views/printer_list_view.xml',
     ],
     'assets': {
         'point_of_sale._assets_pos': [
-            'integrasi_pos/static/src/js/posvit_branding_terms.js',
             'integrasi_pos/static/src/xml/button_end_screen_shift.xml',
             'integrasi_pos/static/src/xml/pop_up_succes.xml',
             'integrasi_pos/static/src/xml/navbar_logo.xml',
@@ -191,9 +188,6 @@
             'integrasi_pos/static/src/xml/barcode_scanner_template.xml',
             'integrasi_pos/static/src/xml/db_name.xml',
             'integrasi_pos/static/src/xml/button_generate_report.xml',
-            'integrasi_pos/static/src/xml/res_config_edition.xml',
-            'integrasi_pos/static/src/js/posvit_branding_terms.js',
-            'integrasi_pos/static/src/js/posvit_branding_menu.js',
             # 'integrasi_pos/static/src/xml/auto_focus_widget.xml',
             'integrasi_pos/static/src/css/theme_custom.css',
             'integrasi_pos/static/src/css/barcode_scanner.css',
