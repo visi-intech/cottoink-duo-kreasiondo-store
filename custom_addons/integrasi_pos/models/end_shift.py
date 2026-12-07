@@ -2,6 +2,7 @@
 from odoo import fields, models, api
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, time
+from dateutil.relativedelta import relativedelta
 from pytz import UTC
 from pytz import timezone
 import logging
@@ -77,25 +78,45 @@ class EndShiftSession(models.Model):
             'context': {'create': False}
         }
     
+    END_SHIFT_SEQUENCE_CODE = 'end.shift.sequence'
+
+    @api.model
+    def _vit_next_doc_num(self, session):
+        """Nomor End Shift dari ir.sequence 'End Shift Number' (default S + kode gudang + YYYYMM + 00001).
+        Kode gudang = warehouse dari operation type POS session."""
+        pos_config = session.config_id
+        warehouse = pos_config.picking_type_id.warehouse_id
+        wh_code = (warehouse.code or '').strip() or \
+            ''.join(e for e in (pos_config.name or 'UNKNOWN') if e.isalnum()).upper()
+
+        company = session.company_id or self.env.company
+        sequence = self.env['ir.sequence'].sudo().search(
+            [('code', '=', self.END_SHIFT_SEQUENCE_CODE), ('company_id', 'in', [company.id, False])],
+            order='company_id', limit=1)
+        if not sequence:
+            raise UserError("Sequence 'End Shift Number' (kode %s) tidak ditemukan. "
+                            "Buat ulang di Settings > Technical > Sequences." % self.END_SHIFT_SEQUENCE_CODE)
+
+        today = fields.Date.context_today(self)
+        if sequence.use_date_range:
+            # Range per bulan -> nomor urut mulai lagi dari 1 setiap bulan
+            DateRange = self.env['ir.sequence.date_range'].sudo()
+            if not DateRange.search([('sequence_id', '=', sequence.id),
+                                     ('date_from', '<=', today), ('date_to', '>=', today)], limit=1):
+                month_start = today.replace(day=1)
+                DateRange.create({
+                    'sequence_id': sequence.id,
+                    'date_from': month_start,
+                    'date_to': month_start + relativedelta(months=1, days=-1),
+                    'number_next': 1,
+                })
+        return sequence.with_context(vit_wh_code=wh_code).next_by_id(sequence_date=today)
+
     @api.model
     def create(self, vals):
-        sequence_code = 'end.shift.doc.num'
-        doc_num_seq = self.env['ir.sequence'].next_by_code(sequence_code)
-
-        session = self.env['pos.session'].browse(vals.get('session_id'))
-        pos_config = session.config_id
-
-        pos_name = pos_config.name if pos_config else 'UNKNOWN'
-
-        pos_code = ''.join(e for e in pos_name if e.isalnum()).upper()
-
-        user_tz = timezone(self.env.user.tz or 'UTC')
-
-        current_datetime = datetime.now(user_tz)
-        date_str = current_datetime.strftime("%Y%m%d")
-        time_str = current_datetime.strftime("%H%M%S")
-
-        vals['doc_num'] = f"{pos_code}/{date_str}/{time_str}/{doc_num_seq}"
+        if not vals.get('doc_num'):
+            session = self.env['pos.session'].browse(vals.get('session_id'))
+            vals['doc_num'] = self._vit_next_doc_num(session)
 
         vals['state'] = 'opened'
 
