@@ -169,6 +169,7 @@
             # 'integrasi_pos/static/src/js/loyalty_program_model.js',
             # 'integrasi_pos/static/src/js/product_loading_pos.js',
             'integrasi_pos/static/src/css/pop_up.css',
+            'integrasi_pos/static/src/css/login_page.css',
             'integrasi_pos/static/src/css/custom_numpad.css',
             'integrasi_pos/static/src/css/keyboard.css',
             'integrasi_pos/static/src/css/customer_display.css',
