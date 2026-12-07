@@ -20,8 +20,8 @@
       <field name="name">Label Pengiriman</field>
       <field name="model">pos.order</field>
       <field name="report_type">qweb-pdf</field>
-      <field name="report_name">dev_pos.report_pos_shipping_label</field>
-      <field name="report_file">dev_pos.report_pos_shipping_label</field>
+      <field name="report_name">integrasi_pos.report_pos_shipping_label</field>
+      <field name="report_file">integrasi_pos.report_pos_shipping_label</field>
       <field name="print_report_name">'Label - %s' % (object.name or '').replace('/', '-')</field>
       <field name="paperformat_id" ref="paperformat_pos_shipping_label"/>
       <field name="binding_model_id" ref="point_of_sale.model_pos_order"/>
