@@ -24,6 +24,8 @@ Depends ke stock dan integrasi_pos (field target_location dipakai sebagai Destin
         'views/transfer_menu.xml',
         'views/stock_picking_view.xml',
         'views/report_deliveryslip.xml',
+        'reports/stock_transfer_report_template.xml',
+        'reports/stock_transfer_report_action.xml',
     ],
     'license': 'LGPL-3',
     'installable': True,
