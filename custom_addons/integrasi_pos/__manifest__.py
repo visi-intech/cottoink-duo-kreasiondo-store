@@ -10,8 +10,6 @@
     """,
     'author': "Visi Intech",
     'depends': ['web', 'base', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'contacts', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr'],
-    # JANGAN tambahkan vit_report_to_pending di sini: modul itu depends vit_ts_transfer -> integrasi_pos
-    # (dependensi melingkar, integrasi_pos jadi gagal dimuat).
     'data': [
         'views/posvit_branding_templates.xml',
         'views/posvit_branding_extra.xml',
