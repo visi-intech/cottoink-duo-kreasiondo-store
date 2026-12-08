@@ -123,6 +123,23 @@ class EndShiftSession(models.Model):
             'name': warehouse.name or pos_config.name or '-',
         }
 
+    def _vit_report_doc_num(self):
+        """Shift Number untuk report. Nomor format lama (NAMAPOS/YYYYMMDD/HHMMSS/00001)
+        ditampilkan dengan kode warehouse di depan supaya tidak kepanjangan.
+        Nomor format baru (S + kode WH + YYYYMM + 00001) ditampilkan apa adanya."""
+        self.ensure_one()
+        doc_num = self.doc_num or ''
+        code = self._vit_report_store()['code']
+        if code and '/' in doc_num:
+            return code + doc_num[doc_num.index('/'):]
+        return doc_num or '-'
+
+    @staticmethod
+    def _vit_fmt_amount(value):
+        """Format angka 1,234.56 untuk report PDF. Widget 'float' Odoo menyisipkan U+FEFF
+        setelah tanda minus yang tercetak sebagai simbol aneh oleh wkhtmltopdf."""
+        return '{:,.2f}'.format(value or 0.0)
+
     @api.model
     def create(self, vals):
         if not vals.get('doc_num'):
