@@ -15,7 +15,7 @@ class ResConfigSettings(models.TransientModel):
     customer_email = fields.Boolean(string="Customer Email", config_parameter="pos_receipt_extend.customer_email")
     customer_vat = fields.Boolean(string="Customer Vat", config_parameter="pos_receipt_extend.customer_vat")
 
-    manager_validation = fields.Boolean("Manager Validation", config_parameter="pos.manager_validation", help="Enable manager validation for specific actions.")
+    manager_validation = fields.Many2one('hr.employee', string="Manager Validation", config_parameter="pos.manager_validation_id", help="Select manager for validation.")
     manager_id = fields.Many2one('hr.employee', string="Manager", help="Select a manager for validation.")
     validate_closing_pos = fields.Boolean("Closing Of POS", config_parameter="pos.validate_closing_pos", help="Allow manager to validate closing POS.")
     validate_order_line_deletion = fields.Boolean("Void Item", config_parameter="pos.validate_order_line_deletion", help="Allow manager to validate order line deletions.")
@@ -95,7 +95,7 @@ class ResConfigSettings(models.TransientModel):
             manager = self.env['hr.employee'].browse(int(manager_id)) if manager_id and manager_id.isdigit() else None
 
             return {
-                'manager_validation': config.get_param('pos.manager_validation') == 'True',
+                'manager_validation': int(config.get_param('pos.manager_validation_id')) if config.get_param('pos.manager_validation_id', '').isdigit() else False,
                 'manager_id': {
                     'id': manager.id if manager else None,
                     'name': manager.name if manager else None,
