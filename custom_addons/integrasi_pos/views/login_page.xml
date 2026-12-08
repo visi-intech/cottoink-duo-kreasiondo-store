@@ -11,7 +11,7 @@
         </xpath>
         <!-- "Powered by Odoo" diganti "Powered by POSVIT" -->
         <xpath expr="//a[contains(@href, 'utm_medium=auth')]" position="replace">
-            <a class="o_posvit_powered" href="https://visiintechsupport.odoo.com/" target="_blank" style="text-decoration: none;">Powered by <span>POSVIT</span></a>
+            <span class="o_posvit_powered">Powered by <span>POSVIT</span></span>
         </xpath>
     </template>
 </odoo>

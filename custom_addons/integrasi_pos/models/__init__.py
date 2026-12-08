@@ -58,4 +58,3 @@ from . import merchandise_category
 from . import pos_stock_no_negative
 # from . import print_barcode
 # from . import master_type
-from . import posvit_bot

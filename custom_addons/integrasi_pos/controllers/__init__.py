@@ -10,4 +10,3 @@ from . import barcode_search
 from . import barcode
 # from . import dashboard
 # from . import manual_sync_main  
-from . import posvit_web
