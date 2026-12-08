@@ -112,6 +112,17 @@ class EndShiftSession(models.Model):
                 })
         return sequence.with_context(vit_wh_code=wh_code).next_by_id(sequence_date=today)
 
+    def _vit_report_store(self):
+        """Info store untuk report End Shift: warehouse dari operation type POS session
+        (sama dengan sumber kode gudang di nomor End Shift). Fallback ke nama POS."""
+        self.ensure_one()
+        pos_config = self.session_id.config_id
+        warehouse = pos_config.picking_type_id.warehouse_id
+        return {
+            'code': (warehouse.code or '').strip(),
+            'name': warehouse.name or pos_config.name or '-',
+        }
+
     @api.model
     def create(self, vals):
         if not vals.get('doc_num'):

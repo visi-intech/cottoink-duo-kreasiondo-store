@@ -12,6 +12,7 @@
     'depends': ['web', 'base', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'contacts', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr'],
     'data': [
         'views/posvit_branding_templates.xml',
+        'views/posvit_branding_extra.xml',
         'security/ir.model.access.csv',
         'views/res_partner_view.xml',
         'views/log_note_view.xml',
@@ -20,6 +21,7 @@
         'views/pos_session_view.xml',
         'views/pos_order_view.xml',
         'reports/pos_order_shipping_label.xml',
+        'reports/end_shift_report.xml',
         'views/master_warehouse_view.xml',
         'views/stock_move_line_view.xml',
         'views/pos_config_view.xml',
