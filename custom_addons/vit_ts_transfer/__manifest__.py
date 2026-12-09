@@ -27,6 +27,11 @@ Depends ke stock dan integrasi_pos (field target_location dipakai sebagai Destin
         'reports/stock_transfer_report_template.xml',
         'reports/stock_transfer_report_action.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'vit_ts_transfer/static/src/js/ts_print_menu.js',
+        ],
+    },
     'license': 'LGPL-3',
     'installable': True,
     'auto_install': False,

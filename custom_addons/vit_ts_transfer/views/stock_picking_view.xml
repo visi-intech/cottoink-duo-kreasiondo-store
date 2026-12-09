@@ -87,6 +87,20 @@
         <xpath expr="//field[@name='origin']" position="attributes">
           <attribute name="invisible">vit_ts_is_ts_in</attribute>
         </xpath>
+        <!-- TS Out / TS In: tombol Print Labels dan Print (Delivery Slip) disembunyikan.
+             Tombol Return tetap tampil. Dokumen lain tidak berubah. -->
+        <xpath expr="//button[@name='action_open_label_type']" position="attributes">
+          <attribute name="invisible">vit_ts_is_ts_out or vit_ts_is_ts_in</attribute>
+        </xpath>
+        <xpath expr="//button[@name='%(stock.action_report_delivery)d']" position="attributes">
+          <attribute name="invisible">state != 'done' or vit_ts_is_ts_out or vit_ts_is_ts_in</attribute>
+        </xpath>
+        <!-- TS Out / TS In: tombol cetak report Stock Transfer, hanya muncul saat state Done -->
+        <xpath expr="//button[@name='%(stock.act_stock_return_picking)d']" position="after">
+          <button name="vit_ts_action_print_stock_transfer" string="Print Stock Transfer" type="object"
+                  class="oe_highlight" groups="base.group_user"
+                  invisible="state != 'done' or (not vit_ts_is_ts_out and not vit_ts_is_ts_in)"/>
+        </xpath>
         <!-- Tab Note TS Out / TS In: tidak bisa diubah kalau state Done / Cancel (sama seperti Transfer Request) -->
         <xpath expr="//field[@name='note']" position="attributes">
           <attribute name="readonly">state in ('done', 'cancel') and (vit_ts_is_ts_out or vit_ts_is_ts_in)</attribute>

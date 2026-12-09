@@ -419,6 +419,12 @@ class StockPicking(models.Model):
                 "TS In sudah dikonfirmasi tapi belum Ready (stok di lokasi asal belum tersedia "
                 "penuh). Status saat ini: %s.", dict(self._fields['state'].selection).get(self.state)))
 
+    def vit_ts_action_print_stock_transfer(self):
+        """Cetak report Stock Transfer dari form TS Out / TS In. Hanya untuk dokumen Done."""
+        if any(p.state != 'done' for p in self):
+            raise UserError(_("Report Stock Transfer hanya bisa dicetak untuk dokumen yang sudah Done."))
+        return self.env.ref('vit_ts_transfer.action_report_stock_transfer_vit').report_action(self)
+
     def vit_ts_action_view_ts_in(self):
         self.ensure_one()
         self._vit_ts_check_ts_in_access()
@@ -428,7 +434,7 @@ class StockPicking(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'tree,form',
             'domain': [('vit_ts_transfer_out_ref', '=', self.name)],
-            'context': {'create': False},
+            'context': {'create': False, 'vit_ts_default_kind': 'ts_in'},
         }
 
 
