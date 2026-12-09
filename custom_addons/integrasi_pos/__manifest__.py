@@ -199,6 +199,7 @@
             'integrasi_pos/static/src/xml/db_name.xml',
             'integrasi_pos/static/src/xml/button_generate_report.xml',
             'integrasi_pos/static/src/xml/res_config_edition.xml',
+            'integrasi_pos/static/src/xml/upgrade_dialog_posvit.xml',
             'integrasi_pos/static/src/js/posvit_branding_terms.js',
             'integrasi_pos/static/src/js/posvit_branding_menu.js',
             # 'integrasi_pos/static/src/xml/auto_focus_widget.xml',
