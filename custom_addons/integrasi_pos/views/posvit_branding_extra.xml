@@ -67,10 +67,22 @@
         </xpath>
     </template>
 
-    <!-- Halaman offline: alt logo -->
+    <!-- Halaman offline: alt logo + warna tombol "Check again" (biru tema Store) -->
     <template id="webclient_offline_logo_posvit" inherit_id="web.webclient_offline">
         <xpath expr="//div[hasclass('card')]/img" position="attributes">
             <attribute name="alt">POSVIT logo</attribute>
+        </xpath>
+        <xpath expr="//style" position="after">
+            <style>
+                .card button {
+                background-color: #2596be;
+                border: 1px solid #2596be;
+                }
+                .card button:hover {
+                background-color: #1d7596;
+                border-color: #1d7596;
+                }
+            </style>
         </xpath>
     </template>
 

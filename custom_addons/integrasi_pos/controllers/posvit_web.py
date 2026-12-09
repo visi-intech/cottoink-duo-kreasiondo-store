@@ -11,7 +11,7 @@ from odoo.addons.web.controllers.webmanifest import WebManifest
 
 POSVIT_MODULE = 'integrasi_pos'
 POSVIT_NAME = 'POSVIT'
-POSVIT_COLOR = '#059669'
+POSVIT_COLOR = '#2596be'
 POSVIT_IMG = '/%s/static/src/img/' % POSVIT_MODULE
 
 
