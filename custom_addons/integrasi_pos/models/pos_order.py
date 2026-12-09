@@ -23,6 +23,7 @@ class POSIntegration(models.Model):
 
     is_printed = fields.Boolean(string="Printed", default=False, readonly=True, tracking=True)
 
+    # Helper label pengiriman: dipakai vit.shipping.label (onchange POS Order)
     def _vit_label_sender(self):
         """Pengirim: alamat gudang store (dari operation type POS), kalau kosong pakai perusahaan."""
         self.ensure_one()
@@ -53,8 +54,6 @@ class POSIntegration(models.Model):
         ]
         return ', '.join(p.strip() for p in parts if p and p.strip())
 
-    def action_print_shipping_label(self):
-        return self.env.ref('integrasi_pos.action_report_pos_shipping_label').report_action(self)
 
     def _create_order_picking(self):
         """
