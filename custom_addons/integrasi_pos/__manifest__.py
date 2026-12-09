@@ -14,6 +14,7 @@
         'views/posvit_branding_templates.xml',
         'views/posvit_branding_extra.xml',
         'data/posvit_bot_data.xml',
+        'data/posvit_rebrand_data.xml',
         'security/ir.model.access.csv',
         'views/res_partner_view.xml',
         'views/log_note_view.xml',
