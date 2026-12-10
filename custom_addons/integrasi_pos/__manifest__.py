@@ -9,7 +9,7 @@
         POS-VIT 2.0 Store
     """,
     'author': "Visi Intech",
-    'depends': ['web', 'base', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'contacts', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr'],
+    'depends': ['web', 'base', 'base_import', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'contacts', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr'],
     'data': [
         'views/posvit_branding_templates.xml',
         'views/posvit_branding_extra.xml',
@@ -202,6 +202,7 @@
             'integrasi_pos/static/src/xml/button_generate_report.xml',
             'integrasi_pos/static/src/xml/res_config_edition.xml',
             'integrasi_pos/static/src/xml/upgrade_dialog_posvit.xml',
+            'integrasi_pos/static/src/xml/import_posvit.xml',
             'integrasi_pos/static/src/js/posvit_branding_terms.js',
             'integrasi_pos/static/src/js/posvit_branding_menu.js',
             # 'integrasi_pos/static/src/xml/auto_focus_widget.xml',

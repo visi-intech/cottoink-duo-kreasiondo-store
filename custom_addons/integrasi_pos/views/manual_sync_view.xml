@@ -36,7 +36,7 @@
     </record>
 
     <!-- Root Menu -->
-    <menuitem id="menu_sync" name="Synchronization" sequence="1"/>
+    <menuitem id="menu_sync" name="Synchronization" web_icon="integrasi_pos,static/src/img/menu_icon.png" sequence="1"/>
 
     <!-- Child Menu -->
     <menuitem

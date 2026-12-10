@@ -36,7 +36,7 @@
     </record> -->
 
     <!-- Root Menu -->
-    <menuitem id="menu_master_warehouse" name="List Warehouse"/>
+    <menuitem id="menu_master_warehouse" name="List Warehouse" web_icon="integrasi_pos,static/src/img/menu_icon.png"/>
 
     <!-- Child Menu -->
     <menuitem
