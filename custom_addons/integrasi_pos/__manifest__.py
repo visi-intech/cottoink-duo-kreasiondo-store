@@ -212,6 +212,6 @@
         ],
     },
     'installable': True,
-    'auto_install': False,
+    'auto_install': ['point_of_sale', 'account', 'stock', 'mrp', 'purchase', 'loyalty', 'pos_discount', 'pos_hr', 'stock_no_negative'],
     'application': True,
 }

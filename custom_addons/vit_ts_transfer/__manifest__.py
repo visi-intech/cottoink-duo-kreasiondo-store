@@ -34,6 +34,6 @@ Depends ke stock dan integrasi_pos (field target_location dipakai sebagai Destin
     },
     'license': 'LGPL-3',
     'installable': True,
-    'auto_install': False,
+    'auto_install': ['integrasi_pos'],
     'application': False,
 }
