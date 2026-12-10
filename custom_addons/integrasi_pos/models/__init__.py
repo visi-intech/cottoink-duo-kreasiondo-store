@@ -61,3 +61,4 @@ from . import pos_stock_no_negative
 from . import posvit_bot
 from . import shipping_label
 from . import posvit_rebrand
+from . import posvit_apps_menu

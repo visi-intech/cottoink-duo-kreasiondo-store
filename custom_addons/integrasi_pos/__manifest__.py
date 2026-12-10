@@ -9,12 +9,13 @@
         POS-VIT 2.0 Store
     """,
     'author': "Visi Intech",
-    'depends': ['web', 'base', 'base_import', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'contacts', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr'],
+    'depends': ['web', 'base', 'base_import', 'base_import_module', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'contacts', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr'],
     'data': [
         'views/posvit_branding_templates.xml',
         'views/posvit_branding_extra.xml',
         'data/posvit_bot_data.xml',
         'data/posvit_rebrand_data.xml',
+        'data/posvit_apps_data.xml',
         'security/ir.model.access.csv',
         'views/res_partner_view.xml',
         'views/log_note_view.xml',
