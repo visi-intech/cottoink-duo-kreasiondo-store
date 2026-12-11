@@ -5,6 +5,8 @@ import { ReprintReceiptScreen } from "@point_of_sale/app/screens/receipt_screen/
 import { useService } from "@web/core/utils/hooks";
 import { ErrorPopup } from "@point_of_sale/app/errors/popups/error_popup";
 import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/order_receipt";
+import { Order } from "@point_of_sale/app/store/models";
+import { onWillStart } from "@odoo/owl";
 
 // ========== HELPER FUNCTIONS ==========
 
@@ -55,6 +57,29 @@ patch(ReprintReceiptScreen.prototype, {
         this.popup = useService("popup");
         this.notification = useService("notification");
         this._rendererService = useService("renderer");
+        // Setiap kali layar Reprint dibuka: nomor copy +1 (disimpan di server per order),
+        // lalu dipakai preview & semua cetak dari layar ini -> "Copy Receipt (N)".
+        onWillStart(() => this._vitIncrementReprintCount());
+    },
+
+    async _vitIncrementReprintCount() {
+        const order = this.props?.order;
+        if (!order) {
+            return;
+        }
+        const orderId = [order.server_id, order.backendId, order.id]
+            .find((v) => Number.isInteger(v) && v > 0) || false;
+        let count = false;
+        try {
+            count = await this.orm.call("pos.order", "vit_increment_reprint", [], {
+                order_id: orderId,
+                pos_reference: order.pos_reference || order.name || false,
+            });
+        } catch (error) {
+            console.warn("⚠️ Gagal menambah reprint count di server (offline?):", error);
+        }
+        // Offline / order belum ada di server: tetap tampil sebagai copy, nomor dihitung lokal
+        order.vit_reprint_count = count || (order.vit_reprint_count || 0) + 1;
     },
 
     /**
@@ -371,4 +396,17 @@ patch(ReprintReceiptScreen.prototype, {
             return false;
         }
     }
+});
+
+// ========== NOMOR COPY RECEIPT DI DATA STRUK ==========
+// Template struk membaca props.data.reprint_count -> "Copy Receipt (N)".
+patch(Order.prototype, {
+    export_for_printing() {
+        const data = super.export_for_printing(...arguments);
+        if (this.vit_reprint_count) {
+            data.reprint_count = this.vit_reprint_count;
+            data.is_printed = true;
+        }
+        return data;
+    },
 });
