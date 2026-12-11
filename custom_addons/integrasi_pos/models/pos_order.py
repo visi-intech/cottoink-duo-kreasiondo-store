@@ -22,6 +22,27 @@ class POSIntegration(models.Model):
     )
 
     is_printed = fields.Boolean(string="Printed", default=False, readonly=True, tracking=True)
+    vit_reprint_count = fields.Integer(
+        string="Reprint Count", default=0, readonly=True, copy=False,
+        help="Berapa kali layar Reprint Receipt dibuka untuk order ini. "
+             "Dipakai untuk tulisan 'Copy Receipt (N)' di struk.")
+
+    @api.model
+    def vit_increment_reprint(self, order_id=False, pos_reference=False):
+        """Dipanggil POS setiap kali layar Reprint Receipt dibuka. Return nomor copy terbaru.
+        Dikunci (FOR UPDATE) supaya dua kasir yang membuka bersamaan tidak dapat nomor sama."""
+        order = self.browse()
+        if order_id:
+            order = self.browse(int(order_id)).exists()
+        if not order and pos_reference:
+            order = self.search([('pos_reference', '=', pos_reference)], limit=1)
+        if not order:
+            return False
+        self.env.cr.execute("SELECT vit_reprint_count FROM pos_order WHERE id = %s FOR UPDATE", (order.id,))
+        new_count = (self.env.cr.fetchone()[0] or 0) + 1
+        order.sudo().write({'vit_reprint_count': new_count})
+        order.sudo().message_post(body="Reprint Receipt dibuka: Copy Receipt (%s)" % new_count)
+        return new_count
 
     # Helper label pengiriman: dipakai vit.shipping.label (onchange POS Order)
     def _vit_label_sender(self):
