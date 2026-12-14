@@ -183,6 +183,7 @@
             'integrasi_pos/static/src/css/keyboard.css',
             'integrasi_pos/static/src/css/customer_display.css',
             'integrasi_pos/static/src/css/pos_ui_custom.css',
+            'integrasi_pos/static/src/css/hold_recall.css',
             'integrasi_pos/static/src/scss/product_card_custom.scss',
             'integrasi_pos/static/src/scss/searching_cashier_login.scss',
             'integrasi_pos/static/src/scss/pos_stock_no_negative.scss',

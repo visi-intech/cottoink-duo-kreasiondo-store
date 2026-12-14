@@ -1,81 +1,88 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
-    <t t-name="integrasi_pos.RecallNumberPopup" owl="1">
-        <div class="popup popup-number custom-numpad-popup">
-            <main class="body">
-                <div class="popup-title">
-                    <h3><t t-esc="props.title or 'Pulihkan Transaksi'"/></h3>
+    <!-- Popup Recall: kartu transaksi hold yang bisa dicari dan diklik -->
+    <t t-name="integrasi_pos.RecallHeldOrdersPopup" owl="1">
+        <div class="popup vit-recall-popup">
+            <header class="vit-recall-header">
+                <span>
+                    <i class="fa fa-history me-2" aria-hidden="true"/>
+                    <t t-esc="props.title or 'Recall Transaksi'"/>
+                    <span class="vit-recall-count"><t t-esc="pos.vitHeldOrders.length"/></span>
+                </span>
+                <button class="btn btn-link vit-recall-close" t-on-click="cancel" title="Tutup">
+                    <i class="fa fa-times"/>
+                </button>
+            </header>
+
+            <div class="vit-recall-search">
+                <i class="fa fa-search"/>
+                <input type="text"
+                    t-ref="search"
+                    t-model="state.search"
+                    t-on-keydown="onSearchKeydown"
+                    placeholder="Cari catatan, pelanggan, kasir, atau produk..."
+                    class="form-control"/>
+            </div>
+
+            <main class="vit-recall-body">
+                <t t-set="cardList" t-value="cards"/>
+                <t t-set="selected" t-value="selectedCard"/>
+
+                <div class="vit-recall-list">
+                    <div t-if="!cardList.length" class="vit-recall-empty">
+                        <i class="fa fa-inbox fa-2x mb-2"/>
+                        <div>Tidak ada transaksi hold yang cocok.</div>
+                    </div>
+                    <t t-foreach="cardList" t-as="card" t-key="card.uid">
+                        <div t-attf-class="vit-recall-card {{ selected and selected.uid === card.uid ? 'active' : '' }} {{ card.isOld ? 'old' : '' }}"
+                             t-on-click="() => this.selectCard(card.uid)"
+                             t-on-dblclick="() => this.recallCard(card.uid)">
+                            <div class="vit-card-top">
+                                <span class="vit-card-note"><t t-esc="card.note"/></span>
+                                <span class="vit-card-total"><t t-esc="card.total"/></span>
+                            </div>
+                            <div class="vit-card-meta">
+                                <span t-if="card.partner"><i class="fa fa-user"/> <t t-esc="card.partner"/></span>
+                                <span><i class="fa fa-shopping-basket"/> <t t-esc="card.itemCount"/> item</span>
+                            </div>
+                            <div class="vit-card-meta">
+                                <span t-attf-class="vit-card-age {{ card.isOld ? 'old' : '' }}">
+                                    <i class="fa fa-clock-o"/> <t t-esc="card.time"/> · <t t-esc="card.age"/>
+                                </span>
+                                <span t-if="card.cashier"><i class="fa fa-id-badge"/> <t t-esc="card.cashier"/></span>
+                            </div>
+                        </div>
+                    </t>
                 </div>
 
-                <!-- Subtitle untuk instruksi -->
-                <div class="popup-subtitle mb-2" t-if="props.subtitle">
-                    <p class="fw-bold mb-1"><t t-esc="props.subtitle"/></p>
-                </div>
-
-                <!-- List transaksi dengan tombol hapus -->
-                <div class="popup-body mb-3">
-                    <div class="transaction-list" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 5px; background: #f9f9f9;">
-                        <t t-foreach="state.orders" t-as="order" t-key="order_index">
-                            <div class="transaction-item d-flex justify-content-between align-items-center" 
-                                 style="padding: 10px; margin-bottom: 8px; background: white; border-radius: 5px; border-left: 4px solid #007bff;">
-                                <div class="transaction-info flex-grow-1">
-                                    <div class="fw-bold text-primary">
-                                        #<t t-esc="order_index + 1"/>: <t t-esc="order.notes"/>
-                                    </div>
-                                    <div class="text-muted" style="font-size: 0.9em;">
-                                        <t t-esc="order.data.lines.length"/> item
-                                        <t t-if="order.timestamp">
-                                            • <t t-esc="new Date(order.timestamp).toLocaleString('id-ID', {dateStyle: 'short', timeStyle: 'short'})"/>
-                                        </t>
+                <div class="vit-recall-detail">
+                    <t t-if="selected">
+                        <div class="vit-detail-title"><t t-esc="selected.note"/></div>
+                        <div class="vit-detail-lines">
+                            <t t-foreach="selected.lines" t-as="line" t-key="line_index">
+                                <div class="vit-detail-line">
+                                    <div class="vit-detail-name"><t t-esc="line.name"/></div>
+                                    <div class="vit-detail-sub">
+                                        <span>Qty <t t-esc="line.qty"/></span>
+                                        <span class="vit-detail-price"><t t-esc="line.price"/></span>
                                     </div>
                                 </div>
-                                <button 
-                                    class="btn btn-sm btn-danger ms-2" 
-                                    t-on-click="() => deleteOrder(order_index)"
-                                    style="min-width: 60px;">
-                                    🗑️ Hapus
-                                </button>
-                            </div>
-                        </t>
-                        
-                        <!-- Pesan jika tidak ada transaksi -->
-                        <div t-if="state.orders.length === 0" 
-                             class="text-center text-muted py-4">
-                            <p>Tidak ada transaksi yang di-hold</p>
+                            </t>
                         </div>
-                    </div>
-                </div>
-
-                <div class="input-container my-2">
-                    <input
-                        type="text"
-                        t-att-value="state.input"
-                        t-on-input="(ev) => { state.input = ev.target.value }"
-                        t-ref="input"
-                        placeholder="Masukkan nomor transaksi"
-                        class="form-control text-center fs-4"
-                        style="font-weight: bold;"
-                    />
-                </div>
-
-                <div class="numpad-grid mb-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('1')">1</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('2')">2</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('3')">3</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('4')">4</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('5')">5</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('6')">6</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('7')">7</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('8')">8</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('9')">9</button>
-                    <button class="btn btn-outline-secondary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="clearAll">C</button>
-                    <button class="btn btn-outline-primary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="() => appendNumber('0')">0</button>
-                    <button class="btn btn-outline-secondary" style="padding: 15px; font-size: 1.2em; font-weight: bold;" t-on-click="removeLast">⌫</button>
-                </div>
-
-                <div class="button-container d-flex justify-content-between gap-2">
-                    <button class="btn btn-success fw-bold flex-grow-1" style="padding: 12px; font-size: 1.1em;" t-on-click="confirm">✓ OK</button>
-                    <button class="btn btn-danger fw-bold flex-grow-1" style="padding: 12px; font-size: 1.1em;" t-on-click="cancel">✗ Batal</button>
+                        <div class="vit-detail-total">
+                            <span>Total</span>
+                            <span><t t-esc="selected.total"/></span>
+                        </div>
+                        <div class="vit-detail-actions">
+                            <button class="btn btn-outline-danger" t-on-click="() => this.deleteCard(selected.uid)">
+                                <i class="fa fa-trash me-1"/> Hapus
+                            </button>
+                            <button class="btn btn-success btn-lg fw-bold flex-grow-1" t-on-click="() => this.recallCard(selected.uid)">
+                                <i class="fa fa-play me-1"/> Pulihkan
+                            </button>
+                        </div>
+                    </t>
+                    <div t-else="" class="vit-recall-empty">Pilih transaksi di sebelah kiri.</div>
                 </div>
             </main>
         </div>

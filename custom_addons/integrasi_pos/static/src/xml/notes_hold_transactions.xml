@@ -1,28 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
-    <!-- Popup input Notes Hold -->
+    <!-- Popup Hold: ringkasan order + catatan wajib + catatan cepat -->
     <t t-name="integrasi_pos.HoldNotesPopup" owl="1">
-        <div class="popup popup-text">
-            <main class="body">
-                <div class="popup-title">
-                    <h3><t t-esc="props.title or 'Catatan Transaksi'"/></h3>
-                </div>
-                <div class="popup-body">
-                    <t t-if="props.body">
-                        <p><t t-esc="props.body"/></p>
+        <div class="popup vit-hold-popup">
+            <header class="vit-hold-header">
+                <i class="fa fa-pause-circle me-2" aria-hidden="true"/>
+                <t t-esc="props.title or 'Hold Transaksi'"/>
+            </header>
+
+            <main class="vit-hold-body">
+                <t t-if="summary">
+                    <div class="vit-hold-summary">
+                        <div class="vit-hold-summary-head">
+                            <span><t t-esc="summary.itemCount"/> item</span>
+                            <span t-if="summary.partner"><i class="fa fa-user me-1"/><t t-esc="summary.partner"/></span>
+                            <span class="vit-hold-total"><t t-esc="env.utils.formatCurrency(summary.total)"/></span>
+                        </div>
+                        <div class="vit-hold-lines">
+                            <t t-foreach="summary.lines.slice(0, 5)" t-as="line" t-key="line_index">
+                                <div class="vit-hold-line">
+                                    <span class="vit-hold-line-qty"><t t-esc="line.qty"/>×</span>
+                                    <span class="vit-hold-line-name"><t t-esc="line.name"/></span>
+                                </div>
+                            </t>
+                            <div t-if="summary.lines.length > 5" class="vit-hold-more">
+                                + <t t-esc="summary.lines.length - 5"/> item lainnya
+                            </div>
+                        </div>
+                    </div>
+                </t>
+
+                <label class="vit-hold-label">Catatan <span class="text-danger">*</span></label>
+                <input type="text"
+                    t-ref="input"
+                    t-model="state.input"
+                    t-on-keydown="onKeydown"
+                    maxlength="120"
+                    placeholder="Contoh: Ibu baju merah, ambil celana dulu"
+                    class="form-control form-control-lg"/>
+                <div t-if="!canConfirm" class="vit-hold-hint">Catatan wajib diisi supaya transaksi mudah dicari saat Recall.</div>
+
+                <div class="vit-hold-chips">
+                    <t t-foreach="quickNotes" t-as="note" t-key="note_index">
+                        <button type="button" class="vit-chip" t-on-click="() => this.useQuickNote(note)">
+                            <t t-esc="note"/>
+                        </button>
                     </t>
-                    <input type="text"
-                        t-ref="input"
-                        t-model="state.input"
-                        placeholder="Masukkan catatan..."
-                        class="form-control text-center fs-4"
-                    />
-                </div>
-                <div class="button-container d-flex justify-content-between mt-3">
-                    <button class="btn btn-success fw-bold" t-on-click="confirm">OK</button>
-                    <button class="btn btn-danger fw-bold" t-on-click="cancel">Batal</button>
                 </div>
             </main>
+
+            <footer class="vit-hold-footer">
+                <button class="btn btn-light btn-lg" t-on-click="cancel">Batal</button>
+                <button class="btn btn-warning btn-lg fw-bold" t-att-disabled="!canConfirm" t-on-click="confirm">
+                    <i class="fa fa-pause me-1"/> Hold Transaksi
+                </button>
+            </footer>
         </div>
     </t>
 </templates>
