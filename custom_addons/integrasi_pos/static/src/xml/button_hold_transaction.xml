@@ -2,23 +2,24 @@
 <templates id="template" xml:space="preserve">
     <!-- Hold Transaction Button Template -->
     <t t-name="integrasi_pos.HoldTransactionButton" owl="1">
-        <button 
+        <button
             class="control-button btn btn-warning rounded-0 fw-bold d-flex align-items-center"
             t-on-click="onClickHoldOrder"
-            title="Simpan Transaksi Saat Ini">
+            title="Tahan transaksi ini dan mulai transaksi baru">
             <i class="fa fa-pause-circle me-2" aria-hidden="true"/>
             Hold Transaction
         </button>
     </t>
 
-    <!-- Recall Transaction Button Template -->
+    <!-- Recall Transaction Button Template (badge = jumlah transaksi hold) -->
     <t t-name="integrasi_pos.RecallTransactionButton" owl="1">
-        <button 
-            class="control-button btn btn-success rounded-0 fw-bold d-flex align-items-center"
+        <button
+            class="control-button btn btn-success rounded-0 fw-bold d-flex align-items-center position-relative"
             t-on-click="onClickRecallOrder"
-            title="Pulihkan Transaksi yang Ditahan">
+            title="Pulihkan transaksi yang ditahan">
             <i class="fa fa-history me-2" aria-hidden="true"/>
             Recall Transaction
+            <span t-if="heldCount" class="vit-hold-badge"><t t-esc="heldCount"/></span>
         </button>
     </t>
 </templates>

@@ -1,0 +1,271 @@
+/* ===== Hold / Recall Transaction ===== */
+
+/* Badge jumlah hold pada tombol Recall */
+.vit-hold-badge {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 11px;
+    background: #dc3545;
+    color: #fff;
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+    box-shadow: 0 0 0 2px #fff;
+}
+
+/* ---------- Popup Hold ---------- */
+.popup.vit-hold-popup {
+    width: 520px;
+    max-width: 95vw;
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: left;
+}
+.vit-hold-header {
+    background: #ffc107;
+    color: #212529;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 14px 20px;
+}
+.vit-hold-body {
+    padding: 16px 20px;
+}
+.vit-hold-summary {
+    background: #f8f9fa;
+    border: 1px solid #e3e6ea;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+}
+.vit-hold-summary-head {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.vit-hold-total {
+    margin-left: auto;
+    font-size: 1.1rem;
+    color: #198754;
+}
+.vit-hold-lines {
+    font-size: 0.9rem;
+    color: #495057;
+}
+.vit-hold-line {
+    display: flex;
+    gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.vit-hold-line-qty {
+    min-width: 34px;
+    color: #6c757d;
+}
+.vit-hold-line-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.vit-hold-more {
+    color: #6c757d;
+    font-style: italic;
+}
+.vit-hold-label {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+.vit-hold-hint {
+    color: #b02a37;
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+.vit-hold-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+.vit-chip {
+    border: 1px solid #ced4da;
+    background: #fff;
+    border-radius: 16px;
+    padding: 6px 12px;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+.vit-chip:hover {
+    background: #fff3cd;
+    border-color: #ffc107;
+}
+.vit-hold-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid #e3e6ea;
+    background: #fafbfc;
+}
+
+/* ---------- Popup Recall ---------- */
+.popup.vit-recall-popup {
+    width: 900px;
+    max-width: 96vw;
+    height: 80vh;
+    max-height: 640px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 12px;
+    overflow: hidden;
+    text-align: left;
+}
+.vit-recall-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #198754;
+    color: #fff;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 10px 12px 10px 20px;
+}
+.vit-recall-count {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 9px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.25);
+    font-size: 0.95rem;
+}
+.vit-recall-close {
+    color: #fff !important;
+    font-size: 1.3rem;
+    text-decoration: none;
+}
+.vit-recall-search {
+    position: relative;
+    padding: 10px 16px;
+    border-bottom: 1px solid #e3e6ea;
+}
+.vit-recall-search .fa-search {
+    position: absolute;
+    left: 28px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #adb5bd;
+}
+.vit-recall-search input {
+    padding-left: 34px;
+}
+.vit-recall-body {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+}
+.vit-recall-list {
+    flex: 0 0 55%;
+    overflow-y: auto;
+    padding: 12px;
+    background: #f4f6f8;
+    border-right: 1px solid #e3e6ea;
+}
+.vit-recall-card {
+    background: #fff;
+    border: 2px solid transparent;
+    border-left: 5px solid #198754;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.vit-recall-card.old {
+    border-left-color: #fd7e14;
+}
+.vit-recall-card:hover {
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+}
+.vit-recall-card.active {
+    border-color: #198754;
+    background: #f0faf4;
+}
+.vit-card-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-weight: 700;
+}
+.vit-card-note {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.vit-card-total {
+    color: #198754;
+    white-space: nowrap;
+}
+.vit-card-meta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+.vit-card-age.old {
+    color: #fd7e14;
+    font-weight: 600;
+}
+.vit-recall-detail {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 14px 16px;
+    min-width: 0;
+}
+.vit-detail-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+.vit-detail-lines {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    font-size: 0.95rem;
+}
+.vit-detail-line {
+    display: flex;
+    gap: 6px;
+    padding: 4px 0;
+    border-bottom: 1px dashed #e3e6ea;
+}
+.vit-detail-name {
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.vit-detail-price {
+    white-space: nowrap;
+}
+.vit-detail-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.15rem;
+    font-weight: 700;
+    padding: 10px 0;
+}
+.vit-detail-actions {
+    display: flex;
+    gap: 10px;
+}
+.vit-recall-empty {
+    text-align: center;
+    color: #6c757d;
+    padding: 30px 10px;
+}
