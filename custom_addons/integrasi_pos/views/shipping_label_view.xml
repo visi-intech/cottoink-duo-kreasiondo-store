@@ -18,36 +18,28 @@
             <button name="action_print" type="object" string="Print" class="btn-primary" icon="fa-print"/>
           </header>
           <sheet>
-            <div class="oe_title">
-              <h1><field name="name" readonly="1"/></h1>
-            </div>
             <group>
               <group>
-                <field name="date"/>
                 <field name="pos_order_id" options="{'no_create': True}"/>
+                <field name="order_ref"/>
               </group>
               <group>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="copy_count"/>
               </group>
             </group>
             <group>
-              <group string="Pengirim">
+              <group string="PENGIRIM">
                 <field name="sender_name"/>
                 <field name="sender_phone"/>
                 <field name="sender_address"/>
               </group>
-              <group string="Penerima">
+              <group string="PENERIMA">
                 <field name="recipient_name"/>
                 <field name="recipient_phone"/>
                 <field name="recipient_address"/>
               </group>
             </group>
-            <field name="note" placeholder="Catatan (opsional, ikut tercetak di label)"/>
           </sheet>
-          <div class="oe_chatter">
-            <field name="message_follower_ids"/>
-            <field name="message_ids"/>
-          </div>
         </form>
       </field>
     </record>
@@ -59,7 +51,8 @@
         <tree string="Label Pengiriman">
           <field name="name"/>
           <field name="date"/>
-          <field name="pos_order_id" optional="show"/>
+          <field name="order_ref" optional="show"/>
+          <field name="pos_order_id" optional="hide"/>
           <field name="recipient_name"/>
           <field name="recipient_phone" optional="show"/>
           <field name="sender_name" optional="hide"/>
@@ -73,6 +66,7 @@
       <field name="arch" type="xml">
         <search>
           <field name="name"/>
+          <field name="order_ref"/>
           <field name="recipient_name"/>
           <field name="recipient_phone"/>
           <field name="pos_order_id"/>

@@ -22,7 +22,7 @@
       <field name="report_type">qweb-pdf</field>
       <field name="report_name">integrasi_pos.report_pos_shipping_label</field>
       <field name="report_file">integrasi_pos.report_pos_shipping_label</field>
-      <field name="print_report_name">'Label - %s' % (object.name or '').replace('/', '-')</field>
+      <field name="print_report_name">'Label - %s' % (object.order_ref or object.name or '').replace('/', '-')</field>
       <field name="paperformat_id" ref="paperformat_pos_shipping_label"/>
       <field name="binding_model_id" ref="model_vit_shipping_label"/>
       <field name="binding_type">report</field>
@@ -31,7 +31,9 @@
     <template id="report_pos_shipping_label">
       <t t-call="web.html_container">
         <t t-foreach="docs" t-as="o">
-          <div class="page" style="font-family: Arial, sans-serif; font-size: 12px;">
+         <t t-set="copies" t-value="max(o.copy_count or 1, 1)"/>
+         <t t-foreach="range(copies)" t-as="copy_no">
+          <div class="page" t-attf-style="font-family: Arial, sans-serif; font-size: 12px; {{ '' if (o_last and copy_no_last) else 'page-break-after: always;' }}">
             <div style="border: 1px solid #000; padding: 8px; margin-bottom: 8px;">
               <div style="font-weight: bold; font-size: 13px; border-bottom: 1px solid #000; margin-bottom: 6px;">PENGIRIM</div>
               <table style="width: 100%;">
@@ -78,11 +80,11 @@
 
             <div style="margin-top: 6px; font-size: 10px;">
               <t t-esc="o.name"/>
-              <t t-if="o.pos_order_id"> / No. Order: <t t-esc="o.pos_order_id.name"/>
-                <t t-if="o.pos_order_id.pos_reference"> / <t t-esc="o.pos_order_id.pos_reference"/></t>
-              </t>
+              <t t-if="o.order_ref"> / No. Order: <t t-esc="o.order_ref"/></t>
+              <t t-if="copies &gt; 1"> (<t t-esc="copy_no + 1"/>/<t t-esc="copies"/>)</t>
             </div>
           </div>
+         </t>
         </t>
       </t>
     </template>
