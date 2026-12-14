@@ -61,6 +61,7 @@
             <field name="vit_ts_transfer_type_id"
                    options="{'no_quick_create': True}"
                    invisible="not vit_ts_is_ts_out and not vit_ts_is_ts_in"
+                   required="(vit_ts_is_ts_out or vit_ts_is_ts_in) and state not in ['assigned', 'done', 'cancel']"
                    readonly="state in ['assigned', 'done']"/>
         </xpath>
         <!-- Tab Additional Info: Source & Destination Location TS Out / TS In, di group sendiri
