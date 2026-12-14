@@ -537,6 +537,8 @@ class EndShiftNotesWizard(models.TransientModel):
                 'message': 'Shift has been finished successfully with notes.',
                 'type': 'success',
                 'sticky': False,
+                # tutup wizard; form End Shift di belakangnya otomatis di-reload (status Finished)
+                'next': {'type': 'ir.actions.act_window_close'},
             }
         }
     
