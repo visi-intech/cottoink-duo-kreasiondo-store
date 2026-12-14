@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Tombol "Refund" di layar produk POS ditampilkan sebagai "Retur".
+         Seluruh tombol diganti (bukan hanya teks) supaya tidak bergantung pada isi template
+         bawaan; handler click tetap method bawaan RefundButton.click (+ patch refund_button_inherit.js). -->
+    <t t-name="integrasi_pos.RefundButtonRetur" t-inherit="point_of_sale.RefundButton" t-inherit-mode="extension" owl="1">
+        <xpath expr="//*[hasclass('control-button')]" position="replace">
+            <button class="control-button btn btn-light rounded-0 fw-bolder" t-on-click="click">
+                <i class="fa fa-undo me-1" role="img" aria-label="Retur" title="Retur"/>
+                Retur
+            </button>
+        </xpath>
+    </t>
+</templates>

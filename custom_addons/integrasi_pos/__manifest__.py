@@ -87,6 +87,7 @@
             'integrasi_pos/static/src/xml/button_end_screen_shift.xml',
             'integrasi_pos/static/src/xml/pop_up_succes.xml',
             'integrasi_pos/static/src/xml/navbar_logo.xml',
+            'integrasi_pos/static/src/xml/refund_button_label.xml',
             'integrasi_pos/static/src/xml/navbar_reload_data.xml',
             'integrasi_pos/static/src/xml/custom_numpad_popup.xml',
             'integrasi_pos/static/src/xml/discount_amount_popup.xml',
