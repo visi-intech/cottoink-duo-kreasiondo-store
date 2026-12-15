@@ -28,6 +28,7 @@
             <field name="vit_ts_source_warehouse_id"
                    options="{'no_create': True, 'no_quick_create': True}"
                    invisible="not vit_ts_is_ts_out"
+                   required="vit_ts_is_ts_out"
                    readonly="state in ['done', 'cancel']"/>
             <field name="vit_ts_source_warehouse"
                    invisible="not vit_ts_is_ts_in"
