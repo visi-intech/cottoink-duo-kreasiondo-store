@@ -41,10 +41,30 @@
       </field>
     </record>
 
+    <!-- Urutan view action: semua mode harus didaftarkan di sini. Kalau hanya form yang didaftarkan,
+         form menjadi view pertama (menu langsung membuka form, tanpa list, Discard dan pindah record tidak jalan). -->
+    <record id="action_picking_ts_in_view_tree" model="ir.actions.act_window.view">
+      <field name="sequence" eval="1"/>
+      <field name="view_mode">tree</field>
+      <field name="view_id" ref="stock.vpicktree"/>
+      <field name="act_window_id" ref="action_picking_ts_in"/>
+    </record>
+    <record id="action_picking_ts_in_view_kanban" model="ir.actions.act_window.view">
+      <field name="sequence" eval="2"/>
+      <field name="view_mode">kanban</field>
+      <field name="view_id" ref="stock.stock_picking_kanban"/>
+      <field name="act_window_id" ref="action_picking_ts_in"/>
+    </record>
     <record id="action_picking_ts_in_form_view" model="ir.actions.act_window.view">
-      <field name="sequence" eval="10"/>
+      <field name="sequence" eval="3"/>
       <field name="view_mode">form</field>
       <field name="view_id" ref="view_stock_picking_form_vit_ts_only"/>
+      <field name="act_window_id" ref="action_picking_ts_in"/>
+    </record>
+    <record id="action_picking_ts_in_view_calendar" model="ir.actions.act_window.view">
+      <field name="sequence" eval="4"/>
+      <field name="view_mode">calendar</field>
+      <field name="view_id" ref="stock.stock_picking_calendar"/>
       <field name="act_window_id" ref="action_picking_ts_in"/>
     </record>
 
@@ -62,10 +82,30 @@
       </field>
     </record>
 
+    <!-- Urutan view action: semua mode harus didaftarkan di sini. Kalau hanya form yang didaftarkan,
+         form menjadi view pertama (menu langsung membuka form, tanpa list, Discard dan pindah record tidak jalan). -->
+    <record id="action_picking_ts_out_view_tree" model="ir.actions.act_window.view">
+      <field name="sequence" eval="1"/>
+      <field name="view_mode">tree</field>
+      <field name="view_id" ref="stock.vpicktree"/>
+      <field name="act_window_id" ref="action_picking_ts_out"/>
+    </record>
+    <record id="action_picking_ts_out_view_kanban" model="ir.actions.act_window.view">
+      <field name="sequence" eval="2"/>
+      <field name="view_mode">kanban</field>
+      <field name="view_id" ref="stock.stock_picking_kanban"/>
+      <field name="act_window_id" ref="action_picking_ts_out"/>
+    </record>
     <record id="action_picking_ts_out_form_view" model="ir.actions.act_window.view">
-      <field name="sequence" eval="10"/>
+      <field name="sequence" eval="3"/>
       <field name="view_mode">form</field>
       <field name="view_id" ref="view_stock_picking_form_vit_ts_only"/>
+      <field name="act_window_id" ref="action_picking_ts_out"/>
+    </record>
+    <record id="action_picking_ts_out_view_calendar" model="ir.actions.act_window.view">
+      <field name="sequence" eval="4"/>
+      <field name="view_mode">calendar</field>
+      <field name="view_id" ref="stock.stock_picking_calendar"/>
       <field name="act_window_id" ref="action_picking_ts_out"/>
     </record>
 
