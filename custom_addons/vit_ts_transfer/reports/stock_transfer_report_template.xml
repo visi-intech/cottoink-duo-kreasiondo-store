@@ -11,6 +11,11 @@
                 <t t-set="company" t-value="o.company_id"/>
                 <t t-set="dest_wh" t-value="o.vit_ts_warehouse_dest_id"/>
                 <t t-set="dest_master" t-value="o.target_location if o.vit_ts_is_ts_out else False"/>
+                <!-- Kode gudang tujuan: dari stock.warehouse lokal kalau ada pasangannya. Kalau tujuannya toko di
+                     database lain, kode diturunkan dari master.warehouse.warehouse_code, yaitu nama lokasi stock
+                     gudang itu di MC dengan format "<KODE WH>/Stock" -> ambil bagian sebelum "/". -->
+                <t t-set="dest_code" t-value="(dest_wh.code if dest_wh else ((dest_master.warehouse_code or '').split('/')[0] if dest_master else '')) or ''"/>
+                <t t-set="dest_code" t-value="'' if dest_code in ('False', 'None') else dest_code"/>
                 <t t-set="src_wh" t-value="o.vit_ts_source_warehouse_id"/>
 
                 <div class="article"
@@ -60,9 +65,9 @@
                                                     <td style="vertical-align: top; padding: 2px 0;">Deliver to</td>
                                                     <td style="vertical-align: top; padding: 2px 0;">:</td>
                                                     <td style="padding: 2px 0;">
-                                                        <t t-if="dest_master and dest_wh"><t t-out="dest_wh.code"/> - <t t-out="dest_master.warehouse_name or dest_wh.name"/></t>
-                                                        <t t-elif="dest_master"><t t-out="dest_master.warehouse_name"/></t>
-                                                        <t t-elif="dest_wh"><t t-out="dest_wh.code"/> - <t t-out="dest_wh.name"/></t>
+                                                        <t t-if="dest_master or dest_wh">
+                                                            <t t-if="dest_code"><t t-out="dest_code"/> - </t><t t-out="(dest_master.warehouse_name if dest_master else '') or dest_wh.name"/>
+                                                        </t>
                                                         <t t-else=""><t t-out="o.location_dest_id.display_name"/></t>
                                                     </td>
                                                 </tr>
