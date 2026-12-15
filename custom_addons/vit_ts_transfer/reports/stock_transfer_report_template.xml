@@ -10,6 +10,7 @@
                 <t t-set="moves" t-value="o.move_ids_without_package"/>
                 <t t-set="company" t-value="o.company_id"/>
                 <t t-set="dest_wh" t-value="o.vit_ts_warehouse_dest_id"/>
+                <t t-set="dest_master" t-value="o.target_location if o.vit_ts_is_ts_out else False"/>
                 <t t-set="src_wh" t-value="o.vit_ts_source_warehouse_id"/>
 
                 <div class="article"
@@ -59,7 +60,9 @@
                                                     <td style="vertical-align: top; padding: 2px 0;">Deliver to</td>
                                                     <td style="vertical-align: top; padding: 2px 0;">:</td>
                                                     <td style="padding: 2px 0;">
-                                                        <t t-if="dest_wh"><t t-out="dest_wh.code"/> - <t t-out="dest_wh.name"/></t>
+                                                        <t t-if="dest_master and dest_wh"><t t-out="dest_wh.code"/> - <t t-out="dest_master.warehouse_name or dest_wh.name"/></t>
+                                                        <t t-elif="dest_master"><t t-out="dest_master.warehouse_name"/></t>
+                                                        <t t-elif="dest_wh"><t t-out="dest_wh.code"/> - <t t-out="dest_wh.name"/></t>
                                                         <t t-else=""><t t-out="o.location_dest_id.display_name"/></t>
                                                     </td>
                                                 </tr>
