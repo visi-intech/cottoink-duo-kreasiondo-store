@@ -7,6 +7,26 @@
       parent="stock.menu_stock_root"
       sequence="15"/>
 
+    <!-- Form khusus TS Out / TS In (dipakai action menu TS Out dan TS In saja).
+         Didefinisikan di file ini (bukan stock_picking_view.xml) karena transfer_menu.xml dimuat lebih dulu
+         dan action di bawah merujuk view ini.
+         Mewarisi form picking bawaan sebagai view primary, jadi semua tambahan modul lain tetap ikut,
+         tapi aturan di bawah tidak berlaku untuk picking tipe lain.
+         Product di line: tidak bisa create / edit / buka (options di view bersifat statis, tidak bisa
+         dibuat kondisional per tipe picking, makanya dipisah lewat view sendiri). -->
+    <record model="ir.ui.view" id="view_stock_picking_form_vit_ts_only">
+      <field name="name">stock.picking.form.vit.ts.only</field>
+      <field name="model">stock.picking</field>
+      <field name="inherit_id" ref="stock.view_picking_form"/>
+      <field name="mode">primary</field>
+      <field name="priority">99</field>
+      <field name="arch" type="xml">
+        <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="attributes">
+          <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
+        </xpath>
+      </field>
+    </record>
+
     <record id="action_picking_ts_in" model="ir.actions.act_window">
       <field name="name">TS In</field>
       <field name="res_model">stock.picking</field>
@@ -21,6 +41,13 @@
       </field>
     </record>
 
+    <record id="action_picking_ts_in_form_view" model="ir.actions.act_window.view">
+      <field name="sequence" eval="10"/>
+      <field name="view_mode">form</field>
+      <field name="view_id" ref="view_stock_picking_form_vit_ts_only"/>
+      <field name="act_window_id" ref="action_picking_ts_in"/>
+    </record>
+
     <record id="action_picking_ts_out" model="ir.actions.act_window">
       <field name="name">TS Out</field>
       <field name="res_model">stock.picking</field>
@@ -33,6 +60,13 @@
           Belum ada transfer dengan operation type TS Out.
         </p>
       </field>
+    </record>
+
+    <record id="action_picking_ts_out_form_view" model="ir.actions.act_window.view">
+      <field name="sequence" eval="10"/>
+      <field name="view_mode">form</field>
+      <field name="view_id" ref="view_stock_picking_form_vit_ts_only"/>
+      <field name="act_window_id" ref="action_picking_ts_out"/>
     </record>
 
     <menuitem
