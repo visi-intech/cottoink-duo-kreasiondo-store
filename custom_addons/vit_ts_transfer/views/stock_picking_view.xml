@@ -99,8 +99,15 @@
         <xpath expr="//field[@name='origin']" position="attributes">
           <attribute name="invisible">vit_ts_is_ts_in</attribute>
         </xpath>
-        <!-- TS Out / TS In: tombol Print Labels, Print (do_print_picking), dan Print (Delivery Slip) disembunyikan.
-             Tombol Return tetap tampil. Dokumen lain tidak berubah. -->
+        <!-- TS In: tombol Cancel disembunyikan. Tombol Return disembunyikan di TS Out dan TS In.
+             Dokumen lain tidak berubah. -->
+        <xpath expr="//button[@name='action_cancel']" position="attributes">
+          <attribute name="invisible">state not in ('assigned', 'confirmed', 'draft', 'waiting') or vit_ts_is_ts_in</attribute>
+        </xpath>
+        <xpath expr="//button[@name='%(stock.act_stock_return_picking)d']" position="attributes">
+          <attribute name="invisible">state != 'done' or vit_ts_is_ts_out or vit_ts_is_ts_in</attribute>
+        </xpath>
+        <!-- TS Out / TS In: tombol Print Labels, Print (do_print_picking), dan Print (Delivery Slip) disembunyikan. -->
         <xpath expr="//button[@name='action_open_label_type']" position="attributes">
           <attribute name="invisible">vit_ts_is_ts_out or vit_ts_is_ts_in</attribute>
         </xpath>
