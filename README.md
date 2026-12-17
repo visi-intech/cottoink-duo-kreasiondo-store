@@ -33,6 +33,8 @@ Convention for branch naming:
    - Manual Integration tool for data reconciliation.
 2. **TS Transfer (`vit_ts_transfer`):** TS Out -> TS In antar gudang. Penomoran: TS Out `TSOT/<kode WH asal>/...`, TS In `TSIN/<kode WH tujuan>/...`. Ada scan barcode di TS Out.
 3. **Loyalty System:** Point rewards, vouchers, and member history on POS.
+   - **Coupon real-time ke MC** (`integrasi_pos_loyalty`): saat kasir scan coupon, coupon diambil/disegarkan dari MC (dicari lewat `code` atau `vit_trxid`); saat validate, poin dicek ulang ke MC; setelah order dibayar, poin coupon di MC ikut dikurangi (hasilnya dicatat di Log Note, tipe `Coupon MC`). Hanya program bertipe `coupons`. Kalau MC tidak bisa dihubungi, coupon ditolak.
+   - Koneksi MC tidak diisi di store: MC mengirim record `setting.config` Master Console ke parameter sistem `integrasi_pos.mc_connection` setiap kali sync dari MC berjalan.
 4. **POS UI Customization:** 
    - Custom receipts, Card number input, End shift notes.
    - Numpad, focus fields, and barcode scanner overrides.

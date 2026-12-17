@@ -9,7 +9,8 @@
         POS-VIT 2.0 LOYALTY Store
     """,
     'author': "Visi Intech",
-    'depends': ['web', 'base', 'sale', 'stock', 'point_of_sale', 'pos_loyalty', 'account', 'loyalty', 'purchase', 'mail'], 
+    # integrasi_pos: log.note dan res.partner.customer_code (dipakai cek coupon ke MC)
+    'depends': ['web', 'base', 'sale', 'stock', 'point_of_sale', 'pos_loyalty', 'account', 'loyalty', 'purchase', 'mail', 'integrasi_pos'],
     'data': [
     ],
     'assets': {
