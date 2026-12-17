@@ -5,7 +5,7 @@
       <field name="name">transfer.request.tree</field>
       <field name="model">transfer.request</field>
       <field name="arch" type="xml">
-        <tree>
+        <tree default_order="id asc">
           <field name="partner_id"/>
           <field name="location_id"/>
           <field name="location_dest_id"/>
