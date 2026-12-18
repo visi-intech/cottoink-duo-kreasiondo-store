@@ -55,6 +55,8 @@ jobs:
       ODOO_PORT: ${{ matrix.port }}
       # Odoo hanya meng-upgrade modul yang sudah ter-install, yang belum di-skip
       MODULES: 'integrasi_pos,integrasi_pos_loyalty,custom_receipts_for_pos,salesperson_pos_order_line,stock_no_negative,vit_ts_transfer,pos_session_sequence,web_responsive,vit_backdate,vit_pos_shipping_label,report_pos'
+      # Modul yang di-install kalau belum ter-install (modul yang sudah ter-install diabaikan oleh -i)
+      INSTALL_MODULES: 'report_pos'
 
     defaults:
       run:
@@ -94,11 +96,11 @@ jobs:
       - name: Stop Odoo
         run: Stop-Service -Name $env:ODOO_SERVICE -Force
 
-      - name: Upgrade modul
+      - name: Install & upgrade modul
         run: |
           & "$env:ODOO_DIR\python\python.exe" "$env:ODOO_DIR\server\odoo-bin" `
             -c "$env:ODOO_DIR\server\odoo.conf" -d $env:ODOO_DB `
-            -u $env:MODULES --stop-after-init
+            -i $env:INSTALL_MODULES -u $env:MODULES --stop-after-init
           exit $LASTEXITCODE
 
       - name: Start Odoo
