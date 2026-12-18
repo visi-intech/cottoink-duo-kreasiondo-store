@@ -10,6 +10,7 @@ class POSOrderLineIntegration(models.Model):
     
     user_id = fields.Many2one('hr.employee', string='Salesperson',
                               help="You can see salesperson here", ondelete='set null')
+    vit_product_name = fields.Char(string='Product Name', related='product_id.name', readonly=True)
     sequence = fields.Integer(string='Sequence', default=10)
 
     def _export_for_ui(self, orderline):

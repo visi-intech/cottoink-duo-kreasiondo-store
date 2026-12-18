@@ -13,7 +13,9 @@
          Mewarisi form picking bawaan sebagai view primary, jadi semua tambahan modul lain tetap ikut,
          tapi aturan di bawah tidak berlaku untuk picking tipe lain.
          Product di line: tidak bisa create / edit / buka (options di view bersifat statis, tidak bisa
-         dibuat kondisional per tipe picking, makanya dipisah lewat view sendiri). -->
+         dibuat kondisional per tipe picking, makanya dipisah lewat view sendiri).
+         Tampilan line Product Code + Product Name sudah diatur di form picking bawaan
+         (views/stock_picking_view.xml) untuk semua operation type, jadi tidak diulang di sini. -->
     <record model="ir.ui.view" id="view_stock_picking_form_vit_ts_only">
       <field name="name">stock.picking.form.vit.ts.only</field>
       <field name="model">stock.picking</field>
@@ -23,17 +25,6 @@
       <field name="arch" type="xml">
         <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="attributes">
           <attribute name="options">{'no_create': True, 'no_create_edit': True, 'no_open': True}</attribute>
-        </xpath>
-        <!-- Line TS Out / TS In: Product dipisah jadi Product Code (dipilih lewat kode, tampil kode saja)
-             dan Product Name (nama produk, readonly) di sebelahnya. Dropdown pencarian tetap bisa cari lewat
-             kode maupun nama. View ini hanya dipakai TS Out / TS In, jadi konteks dipasang tanpa kondisi.
-             Context digabung dengan bawaan Odoo. -->
-        <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="attributes">
-          <attribute name="context">{'default_detailed_type': 'product', 'posvit_code_only': True}</attribute>
-          <attribute name="string">Product Code</attribute>
-        </xpath>
-        <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="after">
-          <field name="vit_product_name" string="Product Name" readonly="1"/>
         </xpath>
       </field>
     </record>
