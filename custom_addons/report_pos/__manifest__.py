@@ -8,7 +8,8 @@
     'company': 'Visi Intech',
     'maintainer': 'Visi Intech',
     'website': "https://www.Visi-Intech.com",
-    'depends': ['base', 'sale', 'stock', 'point_of_sale', 'account'],
+    # integrasi_pos: field Merchandise Category produk (vit_category, vit_sub_category, vit_color)
+    'depends': ['base', 'sale', 'stock', 'point_of_sale', 'account', 'integrasi_pos'],
     'data': [
         'security/ir.model.access.csv',
         'views/sales_report_view.xml',
