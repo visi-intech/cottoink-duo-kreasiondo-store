@@ -99,7 +99,7 @@ class SalesReportDetail(models.TransientModel):
                 product = order_line.product_id
                 worksheet.write(row, 14, product.default_code or '')
                 worksheet.write(row, 15, product.name or '')
-                # Category / Sub Category / Color Name dari Merchandise Category produk (integrasi_pos)
+                # Category Name, Sub Category Name, Color Name dari master produk (Merchandise Category)
                 worksheet.write(row, 16, product.vit_category or '')
                 worksheet.write(row, 17, product.vit_sub_category or '')
                 worksheet.write(row, 18, product.vit_color or '')

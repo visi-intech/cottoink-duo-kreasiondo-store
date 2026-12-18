@@ -1,6 +1,6 @@
 {
     'name': 'VIT POS REPORT',
-    'version': '17.0.1.0.0',
+    'version': '17.0.1.0.1',
     'category': 'Point of Sale',
     'sequence': 1,
     'summary': """Belong to VIT""",
@@ -8,8 +8,7 @@
     'company': 'Visi Intech',
     'maintainer': 'Visi Intech',
     'website': "https://www.Visi-Intech.com",
-    # integrasi_pos: field Merchandise Category produk (vit_category, vit_sub_category, vit_color)
-    'depends': ['base', 'sale', 'stock', 'point_of_sale', 'account', 'integrasi_pos'],
+    'depends': ['base', 'sale', 'stock', 'point_of_sale', 'account'],
     'data': [
         'security/ir.model.access.csv',
         'views/sales_report_view.xml',
