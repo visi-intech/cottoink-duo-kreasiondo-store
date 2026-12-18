@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Integrasi PoS dengan modul stock_no_negative.
 
 Setting-nya HANYA dibaca dari lokasi sumber PoS

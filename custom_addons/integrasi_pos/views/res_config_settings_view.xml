@@ -6,11 +6,11 @@
         <field name="arch" type="xml">
             <app data-string="Point of sale" string="Point of Sale" name="point_of_sale" groups="point_of_sale.group_pos_manager">
                 <block title="PoS Manager Validation" id="pos_manager_validation_section">
-                    <setting id="manager_validation" string="Enable Manager Validation" 
+                    <setting id="manager_validation" string="Enable Manager Validation"
                         help="If enabled, certain operations in PoS will require manager approval.">
                         <field name="manager_validation"/>
                     </setting>
-                    <setting id="manager_id" string="Manager" 
+                    <setting id="manager_id" string="Manager"
                         help="Select the manager responsible for PoS validation."
                         invisible="manager_validation != True">
                         <field name="manager_id"/>

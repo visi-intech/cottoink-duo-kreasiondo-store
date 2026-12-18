@@ -1,5 +1,6 @@
-from odoo import models, fields, api
-import json
+
+from odoo import api, fields, models
+
 
 class ResConfigSettings(models.TransientModel):
     _inherit = 'res.config.settings'
@@ -39,9 +40,9 @@ class ResConfigSettings(models.TransientModel):
     multiple_barcode_activate = fields.Boolean("Multiple Barcode Activation", config_parameter="pos.multiple_barcode_activate", help="Enable multiple barcode activation.")
     pricelist_configuration = fields.Boolean("Pricelist Configuration", config_parameter="pos.pricelist_configuration", help="Please Configure Your Needs for Pricelist.")
     allow_multiple_global_discounts = fields.Boolean(
-        "Allow Multiple Discounts", 
-        config_parameter="pos.allow_multiple_global_discounts", 
-        help="Allow applying multiple discount rewards in a single order. WARNING: This can result in very high total discounts."
+        "Allow Multiple Discounts",
+        config_parameter="pos.allow_multiple_global_discounts",
+        help="Allow applying multiple discount rewards in a single order. WARNING: This can result in very high total discounts.",
     )
 
     vit_reward_popup_on_add = fields.Boolean(
@@ -60,16 +61,16 @@ class ResConfigSettings(models.TransientModel):
 
     # Konfigurasi untuk digits field reward_point_amount
     reward_point_total_digits = fields.Integer(
-        string="Total Digit (Reward Point)", 
+        string="Total Digit (Reward Point)",
         config_parameter="reward_point_total_digits",
         default=16,
-        help="Jumlah total digit untuk field Reward Point."
+        help="Jumlah total digit untuk field Reward Point.",
     )
     reward_point_decimal_digits = fields.Integer(
-        string="Digit Desimal (Reward Point)", 
+        string="Digit Desimal (Reward Point)",
         config_parameter="reward_point_decimal_digits",
         default=4,
-        help="Jumlah digit desimal untuk field Reward Point."
+        help="Jumlah digit desimal untuk field Reward Point.",
     )
 
     def set_values(self):
@@ -86,7 +87,7 @@ class ResConfigSettings(models.TransientModel):
             manager_id=int(manager_id) if manager_id and manager_id.isdigit() else False,
         )
         return res
-    
+
     @api.model
     def get_config_settings(self):
         try:

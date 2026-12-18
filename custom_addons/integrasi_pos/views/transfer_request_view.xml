@@ -24,9 +24,9 @@
       <field name="arch" type="xml">
         <form>
           <header>
-          <button name="validate_request" string="Validate" type="object" 
+          <button name="validate_request" string="Validate" type="object"
                     class="oe_highlight" invisible="state in ('completed')"/>
-            <button name="cancel_request" string="Cancel" type="object" 
+            <button name="cancel_request" string="Cancel" type="object"
                     class="oe_highlight" invisible="state in ('pending')"/>
             <field name="state" widget="statusbar" statusbar_visible="pending,completed"/>
           </header>

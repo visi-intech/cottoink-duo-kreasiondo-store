@@ -1,8 +1,7 @@
+import concurrent.futures
 import time
 from datetime import datetime, timedelta
-import pytz
-import re
-import concurrent.futures
+
 
 # kalau ada case store nya beda zona waktu gimana
 class DataTransaksiMCtoSS:
@@ -18,10 +17,10 @@ class DataTransaksiMCtoSS:
             self.target_client.uid, self.target_client.password,
             'stock.picking.type', 'search_read',
             [[['name', '=', picking_type_name]]],
-            {'fields': ['id'], 'limit': 1}
+            {'fields': ['id'], 'limit': 1},
         )
         return picking_type[0]['id'] if picking_type else None
-    
+
     # Master Console --> Store Server
     # Store Server --> Master Console
     def update_loyalty_point_mc_to_ss(self, model_name, fields, description, date_from, date_to):
@@ -29,7 +28,7 @@ class DataTransaksiMCtoSS:
             date_from = date_from.strftime('%Y-%m-%d %H:%M:%S')
         if isinstance(date_to, datetime):
             date_to = date_to.strftime('%Y-%m-%d %H:%M:%S')
-            
+
         id_program = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
                                                     self.source_client.uid, self.source_client.password,
                                                     model_name, 'search_read',
@@ -118,7 +117,7 @@ class DataTransaksiMCtoSS:
                     self.target_client.uid, self.target_client.password,
                     'loyalty.card', 'search_read',
                     [[['code', '=', record['code']]]],
-                    {'fields': ['id']}
+                    {'fields': ['id']},
                 )
 
                 if existing_loyalty_points_mc:
@@ -139,7 +138,7 @@ class DataTransaksiMCtoSS:
                         'points_display': points_display,
                         'source_pos_order_id': order_id,
                         'program_id': program_id,
-                        'partner_id': partner_id
+                        'partner_id': partner_id,
                     }
 
                     try:
@@ -179,7 +178,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'loyalty.program', 'search_read',
                 [[['vit_trxid', 'in', discount_names], ['active', '=', True]]],
-                {'fields': ['id', 'vit_trxid']}
+                {'fields': ['id', 'vit_trxid']},
             )
             existing_discount_dict = {record['vit_trxid']: record['id'] for record in existing_discount_loyalty}
 
@@ -213,63 +212,63 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'product.product', 'search_read',
                 [[['id', 'in', reward_product_id]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             products_source_reward = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.product', 'search_read',
                 [[['id', 'in', product_ids_reward]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             products_source_reward = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.product', 'search_read',
                 [[['id', 'in', product_ids_reward]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             products_source_rule = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.product', 'search_read',
                 [[['id', 'in', product_ids_rule]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             categories_source_reward = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.category', 'search_read',
                 [[['id', 'in', category_ids_reward]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
             categories_source_rule = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.category', 'search_read',
                 [[['id', 'in', category_ids_rule]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
             currencies_source = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'res.currency', 'search_read',
                 [[['id', 'in', currency_ids]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
             pricelists_source = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.pricelist', 'search_read',
                 [[['id', 'in', pricelist_ids]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
             pos_configs_source = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'pos.config', 'search_read',
                 [[['id', 'in', pos_config_ids]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
             # Fetch corresponding data from target
             reward_product_id_target = self.target_client.call_odoo(
@@ -277,56 +276,56 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'product.product', 'search_read',
                 [[['default_code', 'in', [product['default_code'] for product in reward_product_id_source]]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             products_target_reward = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'product.product', 'search_read',
                 [[['default_code', 'in', [product['default_code'] for product in products_source_reward]]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             products_target_rule = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'product.product', 'search_read',
                 [[['default_code', 'in', [product['default_code'] for product in products_source_rule]]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             categories_target_reward = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'product.category', 'search_read',
                 [[['complete_name', 'in', [category['complete_name'] for category in categories_source_reward]]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
             categories_target_rule = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'product.category', 'search_read',
                 [[['complete_name', 'in', [category['complete_name'] for category in categories_source_rule]]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
             currencies_target = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'res.currency', 'search_read',
                 [[['name', 'in', [currency['name'] for currency in currencies_source]]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
             pricelists_target = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'product.pricelist', 'search_read',
                 [[['name', 'in', [pricelist['name'] for pricelist in pricelists_source]]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
             pos_configs_target = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'pos.config', 'search_read',
                 [[['name', 'in', [pos_config['name'] for pos_config in pos_configs_source]]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
 
             product_dict_reward = {product['default_code']: product['id'] for product in products_target_reward}
@@ -339,6 +338,7 @@ class DataTransaksiMCtoSS:
             pos_config_dict = {pos_config['name']: pos_config['id'] for pos_config in pos_configs_target}
 
             print(reward_product_id_dict)
+
             def process_create_discount(record):
                 if record['vit_trxid'] in existing_discount_dict:
                     return
@@ -360,7 +360,7 @@ class DataTransaksiMCtoSS:
                         else:
                             reward_product_default_code = next(
                                 (product['default_code'] for product in reward_product_id_source if product['id'] == reward_product_id_field),
-                                None
+                                None,
                             )
 
                         # Ambil ID dari target database berdasarkan default_code
@@ -386,7 +386,7 @@ class DataTransaksiMCtoSS:
                         'discount_product_ids': [(6, 0, reward_target_product_ids)],
                         'reward_product_id': reward_product_id_id,
                         'discount_product_category_id': reward_target_category_id,
-                        'vit_trxid': record.get('name')
+                        'vit_trxid': record.get('name'),
                     }
                     discount_loyalty_line_ids.append((0, 0, discount_line_data))
 
@@ -457,7 +457,7 @@ class DataTransaksiMCtoSS:
                         'object', 'execute_kw', self.target_client.db,
                         self.target_client.uid, self.target_client.password,
                         'loyalty.program', 'create',
-                        [discount_data]
+                        [discount_data],
                     )
                     index_store_ids = record.get('index_store', [])
                     # Set the index_store field with setting.config IDs
@@ -466,7 +466,7 @@ class DataTransaksiMCtoSS:
                         self.source_client.uid, self.source_client.password,
                         'setting.config', 'search_read',
                         [[['vit_config_server', '=', 'ss'], ['vit_linked_server', '=', True]]],
-                        {'fields': ['id']}
+                        {'fields': ['id']},
                     )
                     setting_config_ids = [config['id'] for config in setting_config_ids]
                     self.source_client.call_odoo(
@@ -476,7 +476,7 @@ class DataTransaksiMCtoSS:
                         [[record['id']], {'vit_trxid': record['name'],
                                           'index_store': [(6, 0, setting_config_ids)],
                                           'reward_ids': [(1, line['id'], {'vit_trxid': record['name']}) for line in current_reward_lines],
-                                          'rule_ids': [(1, rule['id'], {'vit_trxid': record['name']}) for rule in current_rule_lines],}]
+                                          'rule_ids': [(1, rule['id'], {'vit_trxid': record['name']}) for rule in current_rule_lines], }],
                     )
                     print(f"Field is_integrated set to True for loyalty program ID {record['id']}.")
 
@@ -505,7 +505,7 @@ class DataTransaksiMCtoSS:
                 except Exception as e:
                     message_exception = f"Terjadi kesalahan saat membuat discount baru: {e}"
                     self.set_log_ss.create_log_note_failed(record, 'Discount/Loyalty', message_exception, write_date)
-            
+
             batch_size = 100
             for i in range(0, len(discount_loyalty), batch_size):
                 batch = discount_loyalty[i:i + batch_size]
@@ -515,7 +515,7 @@ class DataTransaksiMCtoSS:
 
         except Exception as e:
             print(f"Error during processing: {e}")
-        
+
     def update_discount_loyalty(self, model_name, fields, description, date_from, date_to):
         try:
             # Ambil data dari sumber
@@ -535,7 +535,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'loyalty.program', 'search_read',
                 [[['vit_trxid', 'in', discount_names]]],
-                {'fields': ['id', 'vit_trxid']}
+                {'fields': ['id', 'vit_trxid']},
             )
             existing_discount_dict = {record['vit_trxid']: record['id'] for record in existing_discount_loyalty}
 
@@ -570,21 +570,21 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'product.product', 'search_read',
                 [[['id', 'in', product_ids_reward]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             reward_product_id_source = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.product', 'search_read',
                 [[['id', 'in', reward_product_id]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             products_source_rule = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.product', 'search_read',
                 [[['id', 'in', product_ids_rule]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
 
             categories_source_reward = self.source_client.call_odoo(
@@ -592,7 +592,7 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'product.category', 'search_read',
                 [[['id', 'in', category_ids_reward]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
 
             categories_source_rule = self.source_client.call_odoo(
@@ -600,7 +600,7 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'product.category', 'search_read',
                 [[['id', 'in', category_ids_rule]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
 
             currencies_source = self.source_client.call_odoo(
@@ -608,14 +608,14 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'res.currency', 'search_read',
                 [[['id', 'in', currency_ids]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
             pricelists_source = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
                 'product.pricelist', 'search_read',
                 [[['id', 'in', pricelist_ids]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
 
             pos_configs_source = self.source_client.call_odoo(
@@ -623,7 +623,7 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'pos.config', 'search_read',
                 [[['id', 'in', pos_config_ids]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
             # Fetch corresponding data from target
             reward_product_id_target = self.target_client.call_odoo(
@@ -631,14 +631,14 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'product.product', 'search_read',
                 [[['default_code', 'in', [product['default_code'] for product in reward_product_id_source]]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
             products_target_reward = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'product.product', 'search_read',
                 [[['default_code', 'in', [product['default_code'] for product in products_source_reward]]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
 
             products_target_rule = self.target_client.call_odoo(
@@ -646,7 +646,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'product.product', 'search_read',
                 [[['default_code', 'in', [product['default_code'] for product in products_source_rule]]]],
-                {'fields': ['id', 'default_code']}
+                {'fields': ['id', 'default_code']},
             )
 
             categories_target_reward = self.target_client.call_odoo(
@@ -654,7 +654,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'product.category', 'search_read',
                 [[['complete_name', 'in', [category['complete_name'] for category in categories_source_reward]]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
 
             categories_target_rule = self.target_client.call_odoo(
@@ -662,7 +662,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'product.category', 'search_read',
                 [[['complete_name', 'in', [category['complete_name'] for category in categories_source_rule]]]],
-                {'fields': ['id', 'complete_name']}
+                {'fields': ['id', 'complete_name']},
             )
 
             currencies_target = self.target_client.call_odoo(
@@ -670,7 +670,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'res.currency', 'search_read',
                 [[['name', 'in', [currency['name'] for currency in currencies_source]]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
 
             pricelists_target = self.target_client.call_odoo(
@@ -678,7 +678,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'product.pricelist', 'search_read',
                 [[['name', 'in', [pricelist['name'] for pricelist in pricelists_source]]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
 
             pos_configs_target = self.target_client.call_odoo(
@@ -686,7 +686,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'pos.config', 'search_read',
                 [[['name', 'in', [pos_config['name'] for pos_config in pos_configs_source]]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
 
             # Create mapping dictionaries
@@ -732,7 +732,7 @@ class DataTransaksiMCtoSS:
                         else:
                             reward_product_default_code = next(
                                 (product['default_code'] for product in reward_product_id_source if product['id'] == reward_product_id_field),
-                                None
+                                None,
                             )
                         # Ambil ID dari target database berdasarkan default_code
                         reward_product_id_id = reward_product_id_dict.get(reward_product_default_code)
@@ -882,7 +882,7 @@ class DataTransaksiMCtoSS:
                         self.source_client.uid, self.source_client.password,
                         'setting.config', 'search_read',
                         [[['vit_config_server', '=', 'ss'], ['vit_linked_server', '=', True]]],
-                        {'fields': ['id']}
+                        {'fields': ['id']},
                     )
                     setting_config_ids = [config['id'] for config in setting_config_ids]
                     self.source_client.call_odoo(
@@ -892,7 +892,7 @@ class DataTransaksiMCtoSS:
                         [[record['id']], {'vit_trxid': record['name'],
                                           'index_store': [(6, 0, setting_config_ids)],
                                           'reward_ids': [(1, line['id'], {'vit_trxid': record['name']}) for line in current_reward_lines],
-                                          'rule_ids': [(1, rule['id'], {'vit_trxid': record['name']}) for rule in current_rule_lines],}]
+                                          'rule_ids': [(1, rule['id'], {'vit_trxid': record['name']}) for rule in current_rule_lines], }],
                     )
                     print(f"Field is_integrated set to True for loyalty program ID {record['id']}.")
 
@@ -937,13 +937,13 @@ class DataTransaksiMCtoSS:
             date_from = date_from.strftime('%Y-%m-%d %H:%M:%S')
         if isinstance(date_to, datetime):
             date_to = date_to.strftime('%Y-%m-%d %H:%M:%S')
-                                   
+
         id_program = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
                                                     self.source_client.uid, self.source_client.password,
                                                     model_name, 'search_read',
                                                     [[['active', '=', True], ['is_integrated', '=', False], ['program_type', '=', 'coupons']]],
                                                     {'fields': fields})
-        
+
         if not id_program:
             print("Tidak ada promo")
             return
@@ -1030,7 +1030,7 @@ class DataTransaksiMCtoSS:
                     self.target_client.uid, self.target_client.password,
                     'loyalty.card', 'search_read',
                     [[['code', '=', record['code']]]],
-                    {'fields': ['id']}
+                    {'fields': ['id']},
                 )
 
                 if not existing_loyalty_points:
@@ -1053,7 +1053,7 @@ class DataTransaksiMCtoSS:
                         'points': points,
                         'source_pos_order_id': order_id,
                         'program_id': program_id_new,
-                        'partner_id': partner_id_list_new
+                        'partner_id': partner_id_list_new,
                     }
 
                     try:
@@ -1070,7 +1070,7 @@ class DataTransaksiMCtoSS:
                             self.source_client.uid, self.source_client.password,
                             'setting.config', 'search_read',
                             [[['vit_config_server', '=', 'ss'], ['vit_linked_server', '=', True]]],
-                            {'fields': ['id']}
+                            {'fields': ['id']},
                         )
                         setting_config_ids = [config['id'] for config in setting_config_ids]
                         self.source_client.call_odoo(
@@ -1078,7 +1078,7 @@ class DataTransaksiMCtoSS:
                             self.source_client.uid, self.source_client.password,
                             'loyalty.card', 'write',
                             [[record['id']], {'vit_trxid': record['name'],
-                                            'index_store': [(6, 0, setting_config_ids)]}]
+                                            'index_store': [(6, 0, setting_config_ids)]}],
                         )
                         print(f"Field is_integrated set to True for loyalty card ID {record['id']}.")
 
@@ -1193,7 +1193,7 @@ class DataTransaksiMCtoSS:
                     self.target_client.uid, self.target_client.password,
                     'loyalty.card', 'search_read',
                     [[['code', '=', record['code']]]],
-                    {'fields': ['id']}
+                    {'fields': ['id']},
                 )
 
                 if existing_loyalty_points_mc:
@@ -1214,7 +1214,7 @@ class DataTransaksiMCtoSS:
                         'points_display': points_display,
                         'source_pos_order_id': order_id,
                         'program_id': program_id,
-                        'partner_id': partner_id
+                        'partner_id': partner_id,
                     }
 
                     try:
@@ -1232,7 +1232,7 @@ class DataTransaksiMCtoSS:
                             self.source_client.uid, self.source_client.password,
                             'setting.config', 'search_read',
                             [[['vit_config_server', '=', 'ss'], ['vit_linked_server', '=', True]]],
-                            {'fields': ['id']}
+                            {'fields': ['id']},
                         )
                         setting_config_ids = [config['id'] for config in setting_config_ids]
                         self.source_client.call_odoo(
@@ -1240,7 +1240,7 @@ class DataTransaksiMCtoSS:
                             self.source_client.uid, self.source_client.password,
                             'loyalty.card', 'write',
                             [[record['id']], {'vit_trxid': record['name'],
-                                            'index_store': [(6, 0, setting_config_ids)]}]
+                                            'index_store': [(6, 0, setting_config_ids)]}],
                         )
                         print(f"Field is_integrated set to True for loyalty program ID {record['id']}.")
 
@@ -1273,7 +1273,7 @@ class DataTransaksiMCtoSS:
                                                                 model_name, 'search_read',
                                                                 [[['picking_type_id.name', '=', 'TS In'], ['is_integrated', '=', False], ['state', '=', 'assigned'], ['create_date', '>=', date_from], ['create_date', '<=', date_to]]],
                                                                 {'fields': fields})
-            
+
             # print(transaksi_goods_receipt)
 
             if not transaksi_ts_in:
@@ -1285,7 +1285,7 @@ class DataTransaksiMCtoSS:
                                                                 self.target_client.uid, self.target_client.password,
                                                                 'stock.location', 'search_read',
                                                                 [[['id_mc', 'in', location_dest_id]]],
-                                                                {'fields': ['id', 'id_mc', 'complete_name'] , 'limit': 1})
+                                                                {'fields': ['id', 'id_mc', 'complete_name'], 'limit': 1})
             location_dest_source_dict = {location_dest['id_mc']: location_dest['id'] for location_dest in location_dest_source}
 
             picking_type_ids = [str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')) for record in transaksi_ts_in]
@@ -1294,7 +1294,7 @@ class DataTransaksiMCtoSS:
                                                                     self.target_client.uid, self.target_client.password,
                                                                     'stock.picking.type', 'search_read',
                                                                     [[['id_mc', 'in', picking_type_ids]]],
-                                                                    {'fields': ['id', 'id_mc'] , 'limit': 1})
+                                                                    {'fields': ['id', 'id_mc'], 'limit': 1})
             picking_type_source_dict = {type['id_mc']: type['id'] for type in picking_type_source}
 
             picking_ids = [record['id'] for record in transaksi_ts_in]
@@ -1336,7 +1336,7 @@ class DataTransaksiMCtoSS:
 
             # Step 5 (baru): Mapping dari default_code ke product.product.id
             default_code_to_target_product_id = {product['default_code']: product['id'] for product in product_target_source}
-            
+
             existing_ts_in_dict = {}
             for record in transaksi_ts_in:
                 existing_ts_in = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
@@ -1363,19 +1363,19 @@ class DataTransaksiMCtoSS:
                                                                 'stock.move', 'search_read',
                                                                 [[['picking_id', '=', record['id']]]],
                                                                 {'fields': ['product_id', 'product_uom_qty', 'quantity', 'name']})
-                
+
                 location_id = "Partners/Vendors"
                 location_id_source = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                                     self.target_client.uid, self.target_client.password,
                                                                     'stock.location', 'search_read',
-                                                                    [[['complete_name', '=', location_id ]]],
+                                                                    [[['complete_name', '=', location_id]]],
                                                                     {'fields': ['id'], 'limit': 1})
-                
+
                 location_id = location_id_source[0]['id']
                 location_dest_id = location_dest_source_dict.get(str(record.get('location_dest_id')[0]) if isinstance(record.get('location_dest_id'), list) else str(record.get('location_dest_id')))
-                
+
                 picking_type_id = picking_type_source_dict.get(str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')))
-                
+
                 print(location_id, location_dest_id, picking_type_id)
                 missing_products = []
                 ts_in_inventory_line_ids = []
@@ -1397,7 +1397,7 @@ class DataTransaksiMCtoSS:
                         'name': line.get('name'),
                         'quantity': line.get('quantity'),
                         'location_dest_id': int(location_dest_id),
-                        'location_id': int(location_id)
+                        'location_id': int(location_id),
                     }
                     ts_in_inventory_line_ids.append((0, 0, ts_in_inventory_line_data))
 
@@ -1453,7 +1453,7 @@ class DataTransaksiMCtoSS:
                             'object', 'execute_kw', self.source_client.db,
                             self.source_client.uid, self.source_client.password,
                             'stock.picking', 'write',
-                            [[record['id']], {'vit_trxid': vit_trxid}]
+                            [[record['id']], {'vit_trxid': vit_trxid}],
                         )
                         end_time = time.time()
                         duration = end_time - start_time
@@ -1463,7 +1463,7 @@ class DataTransaksiMCtoSS:
                         self.set_log_ss.create_log_note_success(record, start_time, end_time, duration, 'TS Out/TS In', write_date)
                     else:
                         print(f"Tidak dapat mengambil 'vit_trxid' untuk stock.picking ID {new_ts_in_id}")
-                    
+
                 except Exception as e:
                     print(f"Gagal membuat atau memposting TS In baru: {e}")
 
@@ -1477,17 +1477,17 @@ class DataTransaksiMCtoSS:
     def validate_tsout_mc(self, model_name, fields, description, date_from, date_to):
         # Retrieve TS Out records that match the specified criteria from the source database
         TS_out_validates = self.source_client.call_odoo(
-            'object', 'execute_kw', 
+            'object', 'execute_kw',
             self.source_client.db, self.source_client.uid, self.source_client.password,
             'stock.picking', 'search_read',
             [[
-                ['picking_type_id.name', '=', 'TS Out'], 
-                ['is_integrated', '=', False], 
+                ['picking_type_id.name', '=', 'TS Out'],
+                ['is_integrated', '=', False],
                 ['state', '=', 'assigned'],
-                ['write_date', '>=', date_from], 
-                ['write_date', '<=', date_to]
+                ['write_date', '>=', date_from],
+                ['write_date', '<=', date_to],
             ]],
-            {'fields': ['id', 'name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']}
+            {'fields': ['id', 'name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']},
         )
 
         # Check if any TS Out records are found
@@ -1504,7 +1504,7 @@ class DataTransaksiMCtoSS:
                             'object', 'execute_kw',
                             self.source_client.db, self.source_client.uid, self.source_client.password,
                             'stock.picking', 'button_validate',
-                            [ts['id']]
+                            [ts['id']],
                         )
                         print(f"TS Out with ID {ts['id']} has been validated.")
                         end_time = time.time()
@@ -1521,14 +1521,14 @@ class DataTransaksiMCtoSS:
     def validate_goods_receipts_mc(self, model_name, fields, description, date_from, date_to):
         # Retrieve TS Out records that match the specified criteria from the source database
         goods_receipts_validates = self.source_client.call_odoo(
-            'object', 'execute_kw', 
+            'object', 'execute_kw',
             self.source_client.db, self.source_client.uid, self.source_client.password,
             'stock.picking', 'search_read',
             [[
-                ['picking_type_id.name', '=', 'Goods Receipts'], 
+                ['picking_type_id.name', '=', 'Goods Receipts'],
                 ['state', '=', 'assigned'],
             ]],
-            {'fields': ['id', 'name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']}
+            {'fields': ['id', 'name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']},
         )
 
         # Check if any TS Out records are found
@@ -1545,7 +1545,7 @@ class DataTransaksiMCtoSS:
                             'object', 'execute_kw',
                             self.source_client.db, self.source_client.uid, self.source_client.password,
                             'stock.picking', 'button_validate',
-                            [gr['id']]
+                            [gr['id']],
                         )
                         print(f"Goods Receipts with ID {gr['id']} has been validated.")
                         end_time = time.time()
@@ -1562,14 +1562,14 @@ class DataTransaksiMCtoSS:
     def validate_goods_issue_mc(self, model_name, fields, description, date_from, date_to):
         # Retrieve TS Out records that match the specified criteria from the source database
         goods_issue_validates = self.source_client.call_odoo(
-            'object', 'execute_kw', 
+            'object', 'execute_kw',
             self.source_client.db, self.source_client.uid, self.source_client.password,
             'stock.picking', 'search_read',
             [[
                 ['picking_type_id.name', '=', 'Goods Issue'],
                 ['state', '=', 'assigned'],
             ]],
-            {'fields': ['id', 'name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']}
+            {'fields': ['id', 'name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']},
         )
 
         # Check if any TS Out records are found
@@ -1586,7 +1586,7 @@ class DataTransaksiMCtoSS:
                             'object', 'execute_kw',
                             self.source_client.db, self.source_client.uid, self.source_client.password,
                             'stock.picking', 'button_validate',
-                            [gi['id']]
+                            [gi['id']],
                         )
                         print(f"Goods Issue with ID {gi['id']} has been validated.")
                         end_time = time.time()
@@ -1603,14 +1603,14 @@ class DataTransaksiMCtoSS:
     def validate_invoice(self, model_name, fields, description, date_from, date_to):
         # Retrieve TS In records that match the specified criteria from the source database
         invoice_validates = self.source_client.call_odoo(
-            'object', 'execute_kw', 
+            'object', 'execute_kw',
             self.source_client.db, self.source_client.uid, self.source_client.password,
             'pos.order', 'search_read',
             [[
-                ['is_integrated', '=', True], 
-                ['state', '=', 'paid']
+                ['is_integrated', '=', True],
+                ['state', '=', 'paid'],
             ]],
-            {'fields': ['id']}
+            {'fields': ['id']},
         )
         for record in invoice_validates:
             try:
@@ -1619,7 +1619,7 @@ class DataTransaksiMCtoSS:
                     'object', 'execute_kw',
                     self.source_client.db, self.source_client.uid, self.source_client.password,
                     'pos.order', 'action_pos_order_invoice',
-                    [[record['id']]]  # Corrected to wrap record['id'] in a list
+                    [[record['id']]],  # Corrected to wrap record['id'] in a list
                 )
                 print(f"PoS Order with ID {record['id']} has been invoiced.")
                 end_time = time.time()
@@ -1637,18 +1637,18 @@ class DataTransaksiMCtoSS:
     def validate_GRPO(self, model_name, fields, description, date_from, date_to):
         # Retrieve TS In records that match the specified criteria from the source database
         GRPO_validates = self.source_client.call_odoo(
-            'object', 'execute_kw', 
+            'object', 'execute_kw',
             self.source_client.db, self.source_client.uid, self.source_client.password,
             'stock.picking', 'search_read',
             [[
-                ['picking_type_id.name', '=', 'GRPO'], 
-                ['is_integrated', '=', True], 
+                ['picking_type_id.name', '=', 'GRPO'],
+                ['is_integrated', '=', True],
                 ['is_updated', '=', False],
                 ['state', '=', 'done'],
                 ['create_date', '>=', date_from],
-                ['create_date', '<=', date_to]
+                ['create_date', '<=', date_to],
             ]],
-            {'fields': ['name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']}
+            {'fields': ['name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'move_ids_without_package']},
         )
 
         # Check if any TS In records are found
@@ -1660,18 +1660,18 @@ class DataTransaksiMCtoSS:
 
                 # Retrieve TS In records that need validation from the target database
                 GRPO_needs_validate = self.target_client.call_odoo(
-                    'object', 'execute_kw', 
+                    'object', 'execute_kw',
                     self.target_client.db, self.target_client.uid, self.target_client.password,
                     'stock.picking', 'search_read',
                     [[
-                        ['picking_type_id.name', '=', 'GRPO'], 
-                        ['vit_trxid', '=', vit_trxid], 
-                        ['is_integrated', '=', True], 
-                        ['state', '=', 'assigned']
+                        ['picking_type_id.name', '=', 'GRPO'],
+                        ['vit_trxid', '=', vit_trxid],
+                        ['is_integrated', '=', True],
+                        ['state', '=', 'assigned'],
                     ]],
-                    {'fields': ['name']}
+                    {'fields': ['name']},
                 )
-                
+
                 write_date = False
                 # Validate each TS In record
                 for rec in GRPO_needs_validate:
@@ -1682,13 +1682,13 @@ class DataTransaksiMCtoSS:
                             'object', 'execute_kw',
                             self.target_client.db, self.target_client.uid, self.target_client.password,
                             'stock.picking', 'button_validate',
-                            [grpo_id]
+                            [grpo_id],
                         )
                         self.source_client.call_odoo(
                             'object', 'execute_kw', self.source_client.db,
                             self.source_client.uid, self.source_client.password,
                             'stock.picking', 'write',
-                            [[rec['id']], {'is_updated': True}]
+                            [[rec['id']], {'is_updated': True}],
                         )
 
                         print(f"GRPO In with ID {grpo_id} has been validated.")
@@ -1709,10 +1709,10 @@ class DataTransaksiMCtoSS:
             Ts_Out_data_source = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
                                                                 self.source_client.uid, self.source_client.password,
                                                                 model_name, 'search_read',
-                                                                [[['picking_type_id.name', '=', 'Internal Transfers'], 
-                                                                ['is_integrated', '=', False], 
-                                                                ['state', '=', 'done'], 
-                                                                ['create_date', '>=', date_from], 
+                                                                [[['picking_type_id.name', '=', 'Internal Transfers'],
+                                                                ['is_integrated', '=', False],
+                                                                ['state', '=', 'done'],
+                                                                ['create_date', '>=', date_from],
                                                                 ['create_date', '<=', date_to]]],
                                                                 {'fields': fields})
 
@@ -1807,7 +1807,7 @@ class DataTransaksiMCtoSS:
                             'name': line.get('name'),
                             'quantity': line.get('quantity'),
                             'location_dest_id': 5,  # Assuming this is the correct destination for Goods Issue
-                            'location_id': int(location_id)
+                            'location_id': int(location_id),
                         }
                         tsout_transfer_inventory_line_ids.append((0, 0, tsout_transfer_inventory_line_data))
 
@@ -1826,9 +1826,9 @@ class DataTransaksiMCtoSS:
                                                                 self.target_client.uid, self.target_client.password,
                                                                 'stock.picking', 'create',
                                                                 [tsout_transfer_data])
-                    
+
                     print(f"Internal Transfers baru telah dibuat di target dengan ID: {new_tsout_id}")
-                    
+
                 except Exception as e:
                     print(f"Gagal membuat Internal Transfers untuk record ID {record['id']}: {e}")
 
@@ -1907,11 +1907,10 @@ class DataTransaksiMCtoSS:
             if not transaksi_goods_receipt:
                 print("Semua transaksi telah diproses.")
                 return
-            
+
             location_ids = [str(record.get('location_id')[0]) if isinstance(record.get('location_id'), list) else str(record.get('location_id')) for record in transaksi_goods_receipt]
             location_dest_ids = [str(record.get('location_dest_id')[0]) if isinstance(record.get('location_dest_id'), list) else str(record.get('location_dest_id')) for record in transaksi_goods_receipt]
             picking_type_ids = [str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')) for record in transaksi_goods_receipt]
-
 
             location_source = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                               self.target_client.uid, self.target_client.password,
@@ -1934,7 +1933,7 @@ class DataTransaksiMCtoSS:
                                                                     self.target_client.uid, self.target_client.password,
                                                                     'stock.picking.type', 'search_read',
                                                                     [[['id_mc', 'in', picking_type_ids]]],
-                                                                    {'fields': ['id', 'id_mc'] , 'limit': 1})
+                                                                    {'fields': ['id', 'id_mc'], 'limit': 1})
             picking_type_source_dict = {type['id_mc']: type['id'] for type in picking_type_source}
 
             picking_ids = [record['id'] for record in transaksi_goods_receipt]
@@ -1943,7 +1942,7 @@ class DataTransaksiMCtoSS:
                                                                         'stock.move', 'search_read',
                                                                         [[['picking_id', 'in', picking_ids]]],
                                                                         {'fields': ['product_id', 'product_uom_qty', 'quantity', 'name']})
-            
+
             existing_goods_receipts_dict = {}
             for record in transaksi_goods_receipt:
                 existing_gr = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
@@ -1990,22 +1989,23 @@ class DataTransaksiMCtoSS:
 
             # print(default_code_to_target_id)
             new_goods_receipts_ids = []
+
             def proces_goods_receipts_record_from_mc(record):
                 if record['id'] in existing_goods_receipts_dict:
                     return
-                
+
                 # # Ambil invoice line items dari sumber
                 goods_receipt_inventory_lines = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
                                                                                 self.source_client.uid, self.source_client.password,
                                                                                 'stock.move', 'search_read',
                                                                                 [[['picking_id', '=', record['id']]]],
                                                                                 {'fields': ['product_id', 'product_uom_qty', 'quantity', 'name']})
-                
+
                 # print(goods_receipt_inventory_lines)
                 location_id = location_source_dict.get(str(record.get('location_id')[0]) if isinstance(record.get('location_id'), list) else str(record.get('location_id')))
                 location_dest_id = location_dest_source_dict.get(str(record.get('location_dest_id')[0]) if isinstance(record.get('location_dest_id'), list) else str(record.get('location_dest_id')))
                 picking_type_id = picking_type_source_dict.get(str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')))
-                
+
                 if location_id is None or location_dest_id is None or picking_type_id is None:
                     # print(f"Data tidak lengkap untuk transaksi dengan ID {record.get('id')}. Tidak membuat dokumen.")
                     return
@@ -2029,7 +2029,7 @@ class DataTransaksiMCtoSS:
                         'name': line.get('name'),
                         'quantity': line.get('quantity'),
                         'location_dest_id': int(location_id),
-                        'location_id': int(location_dest_id)
+                        'location_id': int(location_dest_id),
                     }
                     goods_receipt_inventory_line_ids.append((0, 0, goods_receipt_inventory_line_data))
                     # print(goods_receipt_inventory_line_ids)
@@ -2072,7 +2072,7 @@ class DataTransaksiMCtoSS:
                         'object', 'execute_kw', self.source_client.db,
                         self.source_client.uid, self.source_client.password,
                         'stock.picking', 'write',
-                        [[record['id']], {'is_integrated': True}]
+                        [[record['id']], {'is_integrated': True}],
                     )
                     end_time = time.time()
                     duration = end_time - start_time
@@ -2084,7 +2084,7 @@ class DataTransaksiMCtoSS:
                     message_exception = f"Gagal membuat atau memposting Goods Receipt baru: {e}"
                     self.set_log_ss.create_log_note_failed(record, 'Goods Receipts', message_exception, write_date)
                     self.set_log_mc.create_log_note_failed(record, 'Goods Receipts', message_exception, write_date)
-            
+
             with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
                 futures = [executor.submit(proces_goods_receipts_record_from_mc, record) for record in transaksi_goods_receipt]
                 concurrent.futures.wait(futures)
@@ -2108,7 +2108,6 @@ class DataTransaksiMCtoSS:
             location_dest_ids = [str(record.get('location_dest_id')[0]) if isinstance(record.get('location_dest_id'), list) else str(record.get('location_dest_id')) for record in transaksi_goods_receipt]
             picking_type_ids = [str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')) for record in transaksi_goods_receipt]
 
-
             location_source = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                               self.target_client.uid, self.target_client.password,
                                               'stock.location', 'search_read',
@@ -2130,7 +2129,7 @@ class DataTransaksiMCtoSS:
                                                                     self.target_client.uid, self.target_client.password,
                                                                     'stock.picking.type', 'search_read',
                                                                     [[['id_mc', 'in', picking_type_ids]]],
-                                                                    {'fields': ['id', 'id_mc'] , 'limit': 1})
+                                                                    {'fields': ['id', 'id_mc'], 'limit': 1})
             picking_type_source_dict = {type['id_mc']: type['id'] for type in picking_type_source}
 
             picking_ids = [record['id'] for record in transaksi_receipt]
@@ -2184,8 +2183,9 @@ class DataTransaksiMCtoSS:
 
             # Step 5 (baru): Mapping dari default_code ke product.product.id
             default_code_to_target_product_id = {product['default_code']: product['id'] for product in product_target_source}
-            
+
             new_grpo_ids = []
+
             def proces_receipts_record_from_mc(record):
                 if record['id'] in existing_grpo_dict:
                     return
@@ -2194,15 +2194,15 @@ class DataTransaksiMCtoSS:
                                                                         'stock.move', 'search_read',
                                                                         [[['picking_id', '=', record['id']]]],
                                                                         {'fields': ['product_id', 'product_uom_qty', 'quantity', 'name']})
-                
+
                 location_id = location_source_dict.get(record.get('location_id')[0] if isinstance(record.get('location_id'), list) else record.get('location_id'))
                 location_dest_id = location_dest_source_dict.get(record.get('location_dest_id')[0] if isinstance(record.get('location_dest_id'), list) else record.get('location_dest_id'))
                 picking_type_id = picking_type_source_dict.get(record.get('picking_type_id')[0] if isinstance(record.get('picking_type_id'), list) else record.get('picking_type_id'))
-                
+
                 if location_id is None or location_dest_id is None or picking_type_id is None:
                     print(f"Data tidak lengkap untuk transaksi dengan ID {record.get('id')}. Tidak membuat dokumen.")
                     return
-                
+
                 missing_products = []
                 receipt_inventory_line_ids = []
                 should_skip_create = False
@@ -2222,7 +2222,7 @@ class DataTransaksiMCtoSS:
                         'name': line.get('name'),
                         'quantity': line.get('quantity'),
                         'location_dest_id': int(location_dest_id),
-                        'location_id': int(location_id)
+                        'location_id': int(location_id),
                     }
                     receipt_inventory_line_ids.append((0, 0, receipt_inventory_line_data))
 
@@ -2260,7 +2260,7 @@ class DataTransaksiMCtoSS:
                         'object', 'execute_kw', self.source_client.db,
                         self.source_client.uid, self.source_client.password,
                         'stock.picking', 'write',
-                        [[record['id']], {'is_integrated': True, 'vit_trxid': record['name']}]
+                        [[record['id']], {'is_integrated': True, 'vit_trxid': record['name']}],
                     )
                     end_time = time.time()
                     duration = end_time - start_time
@@ -2291,11 +2291,10 @@ class DataTransaksiMCtoSS:
             if not transaksi_goods_issue:
                 print("Semua transaksi telah diproses.")
                 return
-            
+
             location_ids = [str(record.get('location_id')[0]) if isinstance(record.get('location_id'), list) else str(record.get('location_id')) for record in transaksi_goods_receipt]
             location_dest_ids = [str(record.get('location_dest_id')[0]) if isinstance(record.get('location_dest_id'), list) else str(record.get('location_dest_id')) for record in transaksi_goods_receipt]
             picking_type_ids = [str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')) for record in transaksi_goods_receipt]
-
 
             location_source = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                               self.target_client.uid, self.target_client.password,
@@ -2318,7 +2317,7 @@ class DataTransaksiMCtoSS:
                                                                     self.target_client.uid, self.target_client.password,
                                                                     'stock.picking.type', 'search_read',
                                                                     [[['id_mc', 'in', picking_type_ids]]],
-                                                                    {'fields': ['id', 'id_mc', 'name'] , 'limit': 1})
+                                                                    {'fields': ['id', 'id_mc', 'name'], 'limit': 1})
             picking_type_source_dict = {type['id_mc']: type['id'] for type in picking_type_source}
 
             # print(location_source_dict)
@@ -2377,10 +2376,11 @@ class DataTransaksiMCtoSS:
             default_code_to_target_product_id = {product['default_code']: product['id'] for product in product_target_source}
 
             new_goods_issue_ids = []
+
             def proces_goods_issue_record_from_mc(record):
                 if record['id'] in existing_goods_issue_dict:
                     return
-                
+
                 goods_issue_inventory_lines = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
                                                                         self.source_client.uid, self.source_client.password,
                                                                         'stock.move', 'search_read',
@@ -2390,11 +2390,11 @@ class DataTransaksiMCtoSS:
                 location_id = location_source_dict.get(str(record.get('location_id')[0]) if isinstance(record.get('location_id'), list) else str(record.get('location_id')))
                 location_dest_id = location_dest_source_dict.get(str(record.get('location_dest_id')[0]) if isinstance(record.get('location_dest_id'), list) else str(record.get('location_dest_id')))
                 picking_type_id = picking_type_source_dict.get(str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')))
-                
+
                 if location_id is None or location_dest_id is None or picking_type_id is None:
                     print(f"Data tidak lengkap untuk transaksi dengan ID {record.get('name')}. Tidak membuat dokumen.")
                     return
-                
+
                 missing_products = []
                 goods_issue_inventory_line_ids = []
                 should_skip_create = False
@@ -2415,7 +2415,7 @@ class DataTransaksiMCtoSS:
                         'name': line.get('name'),
                         'quantity': line.get('quantity'),
                         'location_dest_id': int(location_dest_id),
-                        'location_id': int(location_id)
+                        'location_id': int(location_id),
                     }
                     goods_issue_inventory_line_ids.append((0, 0, goods_issue_inventory_line_data))
 
@@ -2460,7 +2460,7 @@ class DataTransaksiMCtoSS:
                         'object', 'execute_kw', self.source_client.db,
                         self.source_client.uid, self.source_client.password,
                         'stock.picking', 'write',
-                        [[record['id']], {'is_integrated': True}]
+                        [[record['id']], {'is_integrated': True}],
                     )
                     end_time = time.time()
                     duration = end_time - start_time
@@ -2486,13 +2486,13 @@ class DataTransaksiMCtoSS:
             self.source_client.db, self.source_client.uid, self.source_client.password,
             model_name, 'search_read',
             [[]],
-            {'fields': fields}
+            {'fields': fields},
         )
 
         if not stock_location:
             print("No location to transfer.")
             return
-        
+
         for rec in stock_location:
             complete_name = rec.get('complete_name')
             id_mc = rec.get('id')
@@ -2502,7 +2502,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.db, self.target_client.uid, self.target_client.password,
                 model_name, 'search_read',
                 [[['complete_name', '=', complete_name]]],
-                {'fields': fields}
+                {'fields': fields},
             )
 
             for res in find_loc_target:
@@ -2510,11 +2510,11 @@ class DataTransaksiMCtoSS:
                     'object', 'execute_kw', self.target_client.db,
                     self.target_client.uid, self.target_client.password,
                     model_name, 'write',
-                    [[res['id']], {'id_mc': id_mc}]
+                    [[res['id']], {'id_mc': id_mc}],
                 )
 
                 print(f"Succes update id_mc in store {res['id']}")
-                
+
     def purchase_order_from_mc(self, model_name, fields, description, date_from, date_to):
         try:
             purchase_order = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
@@ -2526,7 +2526,7 @@ class DataTransaksiMCtoSS:
             if not purchase_order:
                 print("Tidak ada transaksi yang ditemukan untuk ditransfer.")
                 return
-            
+
             partner_ids = [str(record.get('partner_id')[0]) if isinstance(record.get('partner_id'), list) else str(record.get('partner_id')) for record in purchase_order]
             currency_ids = [str(record.get('currency_id')[0]) if isinstance(record.get('currency_id'), list) else str(record.get('currency_id')) for record in purchase_order]
             picking_type_ids = [str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')) for record in purchase_order]
@@ -2535,22 +2535,22 @@ class DataTransaksiMCtoSS:
                                                                 self.target_client.uid, self.target_client.password,
                                                                 'res.partner', 'search_read',
                                                                 [[['id_mc', 'in', partner_ids]]],
-                                                                {'fields': ['id', 'id_mc'] , 'limit': 1})
+                                                                {'fields': ['id', 'id_mc'], 'limit': 1})
             partner_source_dict = {partner['id_mc']: partner['id'] for partner in partner_source}
 
             currency_source = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                                 self.target_client.uid, self.target_client.password,
                                                                 'res.currency', 'search_read',
                                                                 [[['id_mc', 'in', currency_ids]]],
-                                                                {'fields': ['id', 'id_mc'] , 'limit': 1})
+                                                                {'fields': ['id', 'id_mc'], 'limit': 1})
             currency_source_dict = {currency['id']: currency['id'] for currency in currency_source}
 
             picking_type_source = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                                     self.target_client.uid, self.target_client.password,
                                                                     'stock.picking.type', 'search_read',
                                                                     [[['id_mc', 'in', picking_type_ids]]],
-                                                                    {'fields': ['name', 'id_mc', 'default_location_dest_id'] , 'limit': 1})
-            picking_type_source_dict = {type['id_mc']: type['id'] for type in picking_type_source} 
+                                                                    {'fields': ['name', 'id_mc', 'default_location_dest_id'], 'limit': 1})
+            picking_type_source_dict = {type['id_mc']: type['id'] for type in picking_type_source}
 
             order_ids = [record['id'] for record in purchase_order]
 
@@ -2559,7 +2559,7 @@ class DataTransaksiMCtoSS:
                                                                 'purchase.order.line', 'search_read',
                                                                 [[['order_id', 'in', order_ids]]],
                                                                 {'fields': ['product_id', 'name', 'product_qty', 'qty_received', 'qty_invoiced', 'product_uom', 'price_unit', 'taxes_id']})
-            
+
             existing_purchase_order_dict = {}
             for record in purchase_order:
                 existing_pr = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
@@ -2611,7 +2611,7 @@ class DataTransaksiMCtoSS:
 
             # Step 5 (baru): Mapping dari default_code ke product.product.id
             default_code_to_target_product_id = {product['default_code']: product['id'] for product in product_target_source}
-            
+
             all_tax_ids = set()
             for line in purchase_order_lines:
                 all_tax_ids.update(line.get('taxes_id', []))
@@ -2645,10 +2645,10 @@ class DataTransaksiMCtoSS:
                                                                         'purchase.order.line', 'search_read',
                                                                         [[['order_id', '=', record['id']]]],
                                                                         {'fields': ['product_id', 'name', 'product_qty', 'qty_received', 'qty_invoiced', 'product_uom', 'price_unit', 'taxes_id']})
-                
+
                 partner_id = partner_source_dict.get(str(record.get('partner_id')[0]) if isinstance(record.get('partner_id'), list) else str(record.get('partner_id')))
                 picking_type_id = picking_type_source_dict.get(str(record.get('picking_type_id')[0]) if isinstance(record.get('picking_type_id'), list) else str(record.get('picking_type_id')))
-                
+
                 purchase_order_line_ids = []
                 missing_products = []
                 should_skip_create = False
@@ -2676,7 +2676,7 @@ class DataTransaksiMCtoSS:
                         'qty_invoiced': line.get('qty_invoiced'),
                         # 'product_uom': product_uom,
                         'price_unit': line.get('price_unit'),
-                        'taxes_id': [(6, 0, target_tax_ids)]
+                        'taxes_id': [(6, 0, target_tax_ids)],
                     }
                     purchase_order_line_ids.append((0, 0, purchase_order_line_data))
 
@@ -2698,7 +2698,7 @@ class DataTransaksiMCtoSS:
                     'picking_type_id': int(picking_type_id),
                     'vit_trxid': record.get('vit_trxid'),
                     'is_integrated': True,
-                    'order_line': purchase_order_line_ids
+                    'order_line': purchase_order_line_ids,
                 }
 
                 # print(f"Purchase Order Data: {purchase_order_data}")
@@ -2723,25 +2723,24 @@ class DataTransaksiMCtoSS:
                                                 [[new_purchase_order_id]])
                     print(f"Tombol receive telah dijalankan untuk PO ID: {new_purchase_order_id}")
 
-
                     picking_ids = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                             self.target_client.uid, self.target_client.password,
                                             'stock.picking', 'search_read',
                                             [[['purchase_id', '=', [new_purchase_order_id]]]],
                                             {'fields': ['id', 'move_ids_without_package']})
-                    
+
                     purchase_order_data = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                         self.target_client.uid, self.target_client.password,
                                                         'purchase.order', 'read',
                                                         [[new_purchase_order_id]], {'fields': ['name', 'vit_trxid']})
-                    
+
                     purchase_order_name = purchase_order_data[0]['name']
 
-                    for picking in picking_ids:    
+                    for picking in picking_ids:
                         self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                             self.target_client.uid, self.target_client.password,
                                                             'stock.picking', 'write',
-                                                            [[picking['id']], {'origin': purchase_order_name, 'vit_trxid': record.get('vit_trxid'), 'is_integrated': True}])                    
+                                                            [[picking['id']], {'origin': purchase_order_name, 'vit_trxid': record.get('vit_trxid'), 'is_integrated': True}])
                         for move_id in picking['move_ids_without_package']:
                             # Baca stock.move untuk mendapatkan quantity
                             move_data = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
@@ -2751,20 +2750,20 @@ class DataTransaksiMCtoSS:
 
                             if move_data:
                                 quantity_done = move_data[0]['product_uom_qty']
-                                
+
                                 # Update product_uom_qty dengan quantity_done
                                 self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                             self.target_client.uid, self.target_client.password,
                                                             'stock.move', 'write',
                                                             [[move_id], {'quantity': quantity_done, 'origin': purchase_order_name}])
-                    
+
                     self.source_client.call_odoo(
                             'object', 'execute_kw', self.source_client.db,
                             self.source_client.uid, self.source_client.password,
                             'purchase.order', 'write',
-                            [[record['id']], {'is_integrated': True}]
+                            [[record['id']], {'is_integrated': True}],
                     )
-                    
+
                     end_time = time.time()
                     duration = end_time - start_time
 
@@ -2794,11 +2793,10 @@ class DataTransaksiMCtoSS:
             if not payment_method:
                 print("Tidak ada method yang ditemukan untuk ditransfer")
                 return
-            
+
             # print(payment_method)
 
             journal_ids = [str(record.get('journal_id')[0]) if isinstance(record.get('journal_id'), list) else str(record.get('journal_id')) for record in payment_method]
-
 
             journal_id_source = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                                 self.target_client.uid, self.target_client.password,
@@ -2807,7 +2805,6 @@ class DataTransaksiMCtoSS:
                                                                 {'fields': ['id', 'id_mc']})
             journal_id_source_dict = {location['id_mc']: location['id'] for location in journal_id_source}
 
-
             pos_config_ids = [config_id for record in payment_method for config_id in record.get('config_ids', [])]
 
             pos_configs_source = self.source_client.call_odoo(
@@ -2815,7 +2812,7 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'pos.config', 'search_read',
                 [[['id', 'in', pos_config_ids]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
 
             pos_configs_target = self.target_client.call_odoo(
@@ -2823,7 +2820,7 @@ class DataTransaksiMCtoSS:
                 self.target_client.uid, self.target_client.password,
                 'pos.config', 'search_read',
                 [[['name', 'in', [pos_config['name'] for pos_config in pos_configs_source]]]],
-                {'fields': ['id', 'name']}
+                {'fields': ['id', 'name']},
             )
 
             pos_config_dict = {pos_config['name']: pos_config['id'] for pos_config in pos_configs_target}
@@ -2843,7 +2840,7 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid, self.source_client.password,
                 'setting.config', 'search_read',
                 [[['vit_config_server', '=', 'ss'], ['vit_linked_server', '=', True]]],
-                {'fields': ['id']}
+                {'fields': ['id']},
             )
 
             if not setting_config_ids:
@@ -2856,9 +2853,9 @@ class DataTransaksiMCtoSS:
                 # Debug record journal_id
                 # print("Processing Record:", record)
                 # print("Record Journal ID:", record.get('journal_id'))
-                
+
                 journal_id = journal_id_source_dict.get(
-                    str(record.get('journal_id')[0]) if isinstance(record.get('journal_id'), list) else str(record.get('journal_id'))
+                    str(record.get('journal_id')[0]) if isinstance(record.get('journal_id'), list) else str(record.get('journal_id')),
                 )
 
                 source_pos_config_ids = record.get('config_ids', [])
@@ -2872,10 +2869,10 @@ class DataTransaksiMCtoSS:
                                                     self.target_client.uid, self.target_client.password,
                                                     'pos.payment.method', 'write',
                                                     [[existing_payment_method_dict[record['id']]],
-                                                    {'id_mc': record.get('id'), 'is_updated': True, 
+                                                    {'id_mc': record.get('id'), 'is_updated': True,
                                                      'journal_id': int(journal_id), 'config_ids': target_pos_config_ids,
                                                      'is_online_payment': record.get('is_online_payment') if record.get('is_online_payment') else False,
-                                                    'split_transactions': record.get('split_transactions') if record.get('split_transactions') else False,}])
+                                                    'split_transactions': record.get('split_transactions') if record.get('split_transactions') else False, }])
                         print(f"id_mc updated for existing Payment Method with ID: {existing_payment_method_dict[record['id']]}")
                     except Exception as e:
                         print(f"Gagal memperbarui id_mc untuk Payment Method yang ada: {e}")
@@ -2883,7 +2880,7 @@ class DataTransaksiMCtoSS:
                 else:
                     is_store = record.get('is_store')
                     is_store_id = is_store[0] if isinstance(is_store, list) else is_store
-                    
+
                     if is_store_id == setting_config_id:
                         payment_method_transfer_data = {
                             'name': record.get('name') if record.get('name') else False,
@@ -2891,7 +2888,7 @@ class DataTransaksiMCtoSS:
                             'split_transactions': record.get('split_transactions') if record.get('split_transactions') else False,
                             'journal_id': int(journal_id),
                             'config_ids': target_pos_config_ids,
-                            'id_mc': record.get('id')
+                            'id_mc': record.get('id'),
                         }
 
                         try:
@@ -2906,7 +2903,7 @@ class DataTransaksiMCtoSS:
                                 'object', 'execute_kw', self.source_client.db,
                                 self.source_client.uid, self.source_client.password,
                                 'pos.payment.method', 'write',
-                                [[record['id']], {'is_integrated': True, 'vit_trxid': record.get('name')}]
+                                [[record['id']], {'is_integrated': True, 'vit_trxid': record.get('name')}],
                             )
                             end_time = time.time()
                             duration = end_time - start_time
@@ -2917,7 +2914,7 @@ class DataTransaksiMCtoSS:
                         except Exception as e:
                             message_exception = f"Gagal memperbarui atau membuat Payment Method: {e}"
                             write_date = self.get_write_date(model_name, record['id'])
-                            self.set_log_mc.create_log_note_failed(record, 'Payment Method', message_exception, write_date)    
+                            self.set_log_mc.create_log_note_failed(record, 'Payment Method', message_exception, write_date)
                             self.set_log_ss.create_log_note_failed(record, 'Payment Method', message_exception, write_date)
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
@@ -2933,9 +2930,9 @@ class DataTransaksiMCtoSS:
             pos_config = self.source_client.call_odoo(
                 'object', 'execute_kw', self.source_client.db,
                 self.source_client.uid, self.source_client.password,
-                model_name, 'search_read', # [[['is_integrated', '=', False]]], {'fields': fields}
+                model_name, 'search_read',  # [[['is_integrated', '=', False]]], {'fields': fields}
                 [[['is_store.vit_config_server_name', '=', target_client_server_name], ['is_integrated', '=', False]]],
-                {'fields': fields}
+                {'fields': fields},
             )
 
             if not pos_config:
@@ -2960,13 +2957,13 @@ class DataTransaksiMCtoSS:
             existing_pos_config_dict = {}
             for record in pos_config:
                 existing_pos_config = self.target_client.call_odoo(
-                    'object', 'execute_kw', 
+                    'object', 'execute_kw',
                     self.target_client.db,
-                    self.target_client.uid, 
+                    self.target_client.uid,
                     self.target_client.password,
                     'pos.config', 'search_read',
                     [[['name', '=', record.get('vit_trxid')]]],
-                    {'fields': ['id'], 'limit': 1}
+                    {'fields': ['id'], 'limit': 1},
                 )
                 if existing_pos_config:
                     existing_pos_config_dict[record['id']] = existing_pos_config[0]['id']
@@ -2983,13 +2980,13 @@ class DataTransaksiMCtoSS:
                                                         {'name': record.get('name', False),
                                                         'id_mc': record.get('id', False),
                                                         'module_pos_hr': record.get('module_pos_hr', False)}])
-                            
-                            if updated: 
+
+                            if updated:
                                 self.source_client.call_odoo(
                                     'object', 'execute_kw', self.source_client.db,
                                     self.source_client.uid, self.source_client.password,
-                                    'pos.config', 'write', 
-                                    [[record['id']], {'is_integrated': True, 'is_updated': True}] # 
+                                    'pos.config', 'write',
+                                    [[record['id']], {'is_integrated': True, 'is_updated': True}],  #
                                 )
                                 print(f"id_mc and is_integrated updated for existing PoS Config with ID: {existing_pos_config_dict[record['id']]}")
                         except Exception as e:
@@ -2999,12 +2996,12 @@ class DataTransaksiMCtoSS:
                         # Validate if the record's is_store matches the setting_config_id
                         # is_store = record.get('is_store')
                         # is_store_id = is_store[0] if isinstance(is_store, list) else is_store
-                        
+
                         # if is_store_id == setting_config_id:
                         pos_config_data = {
                             'name': record.get('name', False),
                             'id_mc': record.get('id', False),
-                            'module_pos_hr': record.get('module_pos_hr', False)
+                            'module_pos_hr': record.get('module_pos_hr', False),
                         }
                         start_time = time.time()
 
@@ -3013,7 +3010,7 @@ class DataTransaksiMCtoSS:
                             'object', 'execute_kw', self.target_client.db,
                             self.target_client.uid, self.target_client.password,
                             'pos.config', 'create',
-                            [pos_config_data]
+                            [pos_config_data],
                         )
                         print(f"PoS Config baru telah dibuat dengan ID: {new_pos_config}")
                         end_time = time.time()
@@ -3028,18 +3025,18 @@ class DataTransaksiMCtoSS:
                                 'object', 'execute_kw', self.source_client.db,
                                 self.source_client.uid, self.source_client.password,
                                 'pos.config', 'write',
-                                [[record['id']], {'is_integrated': True, 'vit_trxid': record['name']}]  # Fixed here
+                                [[record['id']], {'is_integrated': True, 'vit_trxid': record['name']}],  # Fixed here
                         )
                         # print(f"Record dengan ID {record['id']} tidak cocok dengan setting_config_id")
                 except Exception as e:
                     message_exception = f"Gagal memperbarui atau membuat PoS Config: {e}"
                     write_date = self.get_write_date(model_name, record['id'])
-                    self.set_log_mc.create_log_note_failed(record, 'PoS Config', message_exception, write_date)    
+                    self.set_log_mc.create_log_note_failed(record, 'PoS Config', message_exception, write_date)
                     self.set_log_ss.create_log_note_failed(record, 'PoS Config', message_exception, write_date)
 
             # Process records in parallel
             with concurrent.futures.ThreadPoolExecutor(max_workers=20) as executor:
-                futures = [executor.submit(process_pos_config_record_from_mc, record) 
+                futures = [executor.submit(process_pos_config_record_from_mc, record)
                         for record in pos_config]
                 concurrent.futures.wait(futures)
 
@@ -3056,11 +3053,11 @@ class DataTransaksiMCtoSS:
                 self.source_client.uid,
                 self.source_client.password,
                 model_name, 'search_read',
-                [[  '&',  # Mulai grouping dengan AND untuk semua kondisi
+                [['&',  # Mulai grouping dengan AND untuk semua kondisi
                         '|',  # OR untuk kondisi tertentu
                             ['is_store.vit_config_server_name', '=', target_client_server_name], ['is_store', '=', False],
                         ['is_integrated', '=', False]]],
-                {'fields': fields} # 
+                {'fields': fields},  #
             )
 
             if not journal_account:
@@ -3078,7 +3075,7 @@ class DataTransaksiMCtoSS:
                     self.target_client.password,
                     model, 'search_read',
                     [[['id_mc', 'in', account_ids]]],
-                    {'fields': ['id', 'id_mc']}
+                    {'fields': ['id', 'id_mc']},
                 )
                 return {record['id_mc']: record['id'] for record in account_source}
 
@@ -3109,13 +3106,13 @@ class DataTransaksiMCtoSS:
             existing_journal_dict = {}
             for record in journal_account:
                 existing_journal = self.target_client.call_odoo(
-                    'object', 'execute_kw', 
+                    'object', 'execute_kw',
                     self.target_client.db,
-                    self.target_client.uid, 
+                    self.target_client.uid,
                     self.target_client.password,
                     'account.journal', 'search_read',
                     [[['name', '=', record.get('name')]]],
-                    {'fields': ['id'], 'limit': 1}
+                    {'fields': ['id'], 'limit': 1},
                 )
                 if existing_journal:
                     existing_journal_dict[record['id']] = existing_journal[0]['id']
@@ -3125,19 +3122,19 @@ class DataTransaksiMCtoSS:
                 try:
                     default_account_id = default_account_source_dict.get(
                         str(record.get('default_account_id')[0]) if isinstance(record.get('default_account_id'), list)
-                        else str(record.get('default_account_id'))
+                        else str(record.get('default_account_id')),
                     )
                     suspense_account_id = suspense_account_source_dict.get(
                         str(record.get('suspense_account_id')[0]) if isinstance(record.get('suspense_account_id'), list)
-                        else str(record.get('suspense_account_id'))
+                        else str(record.get('suspense_account_id')),
                     )
                     profit_account_id = profit_account_source_dict.get(
                         str(record.get('profit_account_id')[0]) if isinstance(record.get('profit_account_id'), list)
-                        else str(record.get('profit_account_id'))
+                        else str(record.get('profit_account_id')),
                     )
                     loss_account_id = loss_account_source_dict.get(
                         str(record.get('loss_account_id')[0]) if isinstance(record.get('loss_account_id'), list)
-                        else str(record.get('loss_account_id'))
+                        else str(record.get('loss_account_id')),
                     )
 
                     if record['id'] in existing_journal_dict:
@@ -3155,13 +3152,13 @@ class DataTransaksiMCtoSS:
                                                             'default_account_id': int(default_account_id) if default_account_id else None,
                                                             'suspense_account_id': int(suspense_account_id) if suspense_account_id else None,
                                                             'profit_account_id': int(profit_account_id) if profit_account_id else None,
-                                                            'loss_account_id': int(loss_account_id) if loss_account_id else None,}])
-                            
+                                                            'loss_account_id': int(loss_account_id) if loss_account_id else None, }])
+
                             self.source_client.call_odoo(
                                 'object', 'execute_kw', self.source_client.db,
                                 self.source_client.uid, self.source_client.password,
                                 'account.journal', 'write',
-                                [[record['id']], {'is_integrated': True}] # , 'is_updated': True
+                                [[record['id']], {'is_integrated': True}],  # , 'is_updated': True
                             )
                             print(f"id_mc and is_integrated updated for existing Journal with ID: {existing_journal_dict[record['id']]}")
                         except Exception as e:
@@ -3213,12 +3210,12 @@ class DataTransaksiMCtoSS:
                             self.target_client.password,
                             'account.journal', 'search_read',
                             [[['code', '=', record.get('code')]]],
-                            {'fields': ['id']}
+                            {'fields': ['id']},
                         )
                         if existing_code:
                             print(f"Journal code {record.get('code')} already exists, skipping creation.")
                             return
-                        
+
                         # Prepare journal data
                         journal_account_data = {
                             'name': record.get('name', False),
@@ -3240,14 +3237,14 @@ class DataTransaksiMCtoSS:
                             self.target_client.uid,
                             self.target_client.password,
                             'account.journal', 'create',
-                            [journal_account_data]
+                            [journal_account_data],
                         )
 
                         self.source_client.call_odoo(
                             'object', 'execute_kw', self.source_client.db,
                             self.source_client.uid, self.source_client.password,
                             'account.journal', 'write',
-                            [[record['id']], {'is_integrated': True, 'vit_trxid': record['name']}]
+                            [[record['id']], {'is_integrated': True, 'vit_trxid': record['name']}],
                         )
                         print(f"Journal baru telah dibuat dengan kode: {record.get('code')} dan ID: {new_journal_id}")
                         end_time = time.time()
@@ -3259,7 +3256,7 @@ class DataTransaksiMCtoSS:
                 except Exception as e:
                     message_exception = f"Gagal memperbarui atau membuat Journal: {e}"
                     write_date = self.get_write_date(model_name, record['id'])
-                    self.set_log_mc.create_log_note_failed(record, 'Journal', message_exception, write_date)    
+                    self.set_log_mc.create_log_note_failed(record, 'Journal', message_exception, write_date)
                     self.set_log_ss.create_log_note_failed(record, 'Journal', message_exception, write_date)
 
             # Use ThreadPoolExecutor to process records concurrently
@@ -3275,16 +3272,16 @@ class DataTransaksiMCtoSS:
             # Retrieve journal accounts from the source
             target_client_server_name = self.target_client.server_name
             chart_account = self.source_client.call_odoo(
-                'object', 'execute_kw', 
+                'object', 'execute_kw',
                 self.source_client.db,
-                self.source_client.uid, 
+                self.source_client.uid,
                 self.source_client.password,
                 model_name, 'search_read',
-                [[  '&',  # Mulai grouping dengan AND untuk semua kondisi
+                [['&',  # Mulai grouping dengan AND untuk semua kondisi
                         '|',  # OR untuk kondisi tertentu
                             ['is_store.vit_config_server_name', '=', target_client_server_name], ['is_store', '=', False],
                         ['is_integrated', '=', False]]],
-                {'fields': fields}
+                {'fields': fields},
             )
 
             if not chart_account:
@@ -3295,13 +3292,13 @@ class DataTransaksiMCtoSS:
             existing_chart_dict = {}
             for record in chart_account:
                 existing_chart = self.target_client.call_odoo(
-                    'object', 'execute_kw', 
+                    'object', 'execute_kw',
                     self.target_client.db,
-                    self.target_client.uid, 
+                    self.target_client.uid,
                     self.target_client.password,
                     'account.account', 'search_read',
                     [[['code', '=', record.get('code')]]],
-                    {'fields': ['id'], 'limit': 1}
+                    {'fields': ['id'], 'limit': 1},
                 )
                 if existing_chart:
                     existing_chart_dict[record['id']] = existing_chart[0]['id']
@@ -3334,28 +3331,28 @@ class DataTransaksiMCtoSS:
                             'name': record.get('name', False),
                             'code': record.get('code', False),
                             'account_type': record.get('account_type', False),
-                            'reconcile': record.get('reconcile', False)
+                            'reconcile': record.get('reconcile', False),
                         }
 
                         new_account_id = self.target_client.call_odoo(
-                            'object', 'execute_kw', 
+                            'object', 'execute_kw',
                             self.target_client.db,
-                            self.target_client.uid, 
+                            self.target_client.uid,
                             self.target_client.password,
                             'account.account', 'create',
-                            [chart_account_data]
+                            [chart_account_data],
                         )
                         print(f"COA baru telah dibuat dengan ID: {new_account_id}")
 
                         # Mark the source journal as integrated
                         start_time = time.time()
                         self.source_client.call_odoo(
-                            'object', 'execute_kw', 
+                            'object', 'execute_kw',
                             self.source_client.db,
-                            self.source_client.uid, 
+                            self.source_client.uid,
                             self.source_client.password,
                             'account.account', 'write',
-                            [[record['id']], {'is_integrated': True}]
+                            [[record['id']], {'is_integrated': True}],
                         )
                         end_time = time.time()
                         duration = end_time - start_time
@@ -3366,7 +3363,7 @@ class DataTransaksiMCtoSS:
                 except Exception as e:
                     message_exception = f"Gagal memperbarui atau membuat Chart Account: {e}"
                     write_date = self.get_write_date(model_name, record['id'])
-                    self.set_log_mc.create_log_note_failed(record, 'Chart of Account', message_exception, write_date)    
+                    self.set_log_mc.create_log_note_failed(record, 'Chart of Account', message_exception, write_date)
                     self.set_log_ss.create_log_note_failed(record, 'Chart of Account', message_exception, write_date)
 
             # Use ThreadPoolExecutor to process records concurrently
@@ -3383,41 +3380,41 @@ class DataTransaksiMCtoSS:
             self.source_client.uid, self.source_client.password,
             model_name, 'search_read',
             [[]],
-            {'fields': fields}
+            {'fields': fields},
         )
 
         tax_ids = []
         for rec in tax_source:
             name = rec.get('name')
             print(name)
-    
+
             tax_target = self.target_client.call_odoo(
                 'object', 'execute_kw', self.target_client.db,
                 self.target_client.uid, self.target_client.password,
                 'account.tax', 'search_read',
                 [[['name', '=', name]]],
-                {'fields': ['id']}
+                {'fields': ['id']},
             )
 
             if tax_target:  # Check if the list is not empty
                 tax_ids.append(tax_target[0]['id'])
 
                 print(tax_ids)
-        
+
     def debug_operatin_type(self, model_name, fields, description):
         operatin_type_source = self.source_client.call_odoo(
             'object', 'execute_kw', self.source_client.db,
             self.source_client.uid, self.source_client.password,
             model_name, 'search_read',
             [[['complete_name', '=', "JB/Stock"]]],
-            {'fields': fields}
+            {'fields': fields},
         )
 
         print(operatin_type_source)
 
     def update_integrated(self, model_name, fields, description):
         # Mengambil data dari Odoo
-        config_source =  self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
+        config_source = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
                                                         self.source_client.uid, self.source_client.password,
                                                         model_name, 'search_read',
                                                         [[['is_integrated', '=', False]]],
@@ -3508,6 +3505,7 @@ class DataTransaksiMCtoSS:
         except Exception as e:
             print(f"Error occurred when get write date: {e}")
 
+
 class SetLogMC:
     def __init__(self, source_client):
         self.source_client = source_client
@@ -3525,10 +3523,10 @@ class SetLogMC:
             'vit_sync_desc': f"Data yang masuk: {record}",
             'vit_start_sync': gmt_7_start_time.strftime('%Y-%m-%d %H:%M:%S'),
             'vit_end_sync': gmt_7_end_time.strftime('%Y-%m-%d %H:%M:%S'),
-            'vit_duration' : f"{duration:.2f} second"
+            'vit_duration': f"{duration:.2f} second",
         }
         return record_log_success
-    
+
     def log_update_record_success(self, record, record_id, updated_fields, start_time, end_time, duration, modul, write_date):
         gmt_7_now = datetime.now() - timedelta(hours=7)  # Odoo menggunakan UTC, belum diatur zona waktunya
         gmt_7_start_time = datetime.fromtimestamp(start_time) - timedelta(hours=7)
@@ -3542,13 +3540,13 @@ class SetLogMC:
             'vit_sync_desc': f"Data yang diupdate: id {record_id},  {updated_fields}",
             'vit_start_sync': gmt_7_start_time.strftime('%Y-%m-%d %H:%M:%S'),
             'vit_end_sync': gmt_7_end_time.strftime('%Y-%m-%d %H:%M:%S'),
-            'vit_duration' : f"{duration:.2f} second"
+            'vit_duration': f"{duration:.2f} second",
         }
         return record_log_success
-    
+
     def log_record_failed(self, record, modul, sync_status, write_date):
         gmt_7_now = datetime.now() - timedelta(hours=7)  # Odoo menggunakan UTC, belum diatur zona waktunya
-        
+
         if isinstance(sync_status, str) is False:
             sync_status = sync_status.args[0]
             sync_status = sync_status['data']['message']
@@ -3559,7 +3557,7 @@ class SetLogMC:
             'vit_trx_date': write_date,
             'vit_sync_date': gmt_7_now.strftime('%Y-%m-%d %H:%M:%S'),
             'vit_sync_status': 'Failed',
-            'vit_sync_desc': sync_status
+            'vit_sync_desc': sync_status,
         }
         return record_log_failed
 
@@ -3610,8 +3608,9 @@ class SetLogMC:
     def get_log_note_failed(self, key, desc):
         log_note_failed = self.source_client.call_odoo('object', 'execute_kw', self.source_client.db,
                                                         self.source_client.uid, self.source_client.password, 'log.note',
-                                                        'search_read', [[['vit_trx_key', '=', key], ['vit_sync_desc', '=', desc] , ['vit_sync_status', '=', 'Failed']]])
+                                                        'search_read', [[['vit_trx_key', '=', key], ['vit_sync_desc', '=', desc], ['vit_sync_status', '=', 'Failed']]])
         return log_note_failed
+
 
 class SetLogSS:
     def __init__(self, target_client):
@@ -3630,10 +3629,10 @@ class SetLogSS:
             'vit_sync_desc': f"Data yang masuk: {record}",
             'vit_start_sync': gmt_7_start_time.strftime('%Y-%m-%d %H:%M:%S'),
             'vit_end_sync': gmt_7_end_time.strftime('%Y-%m-%d %H:%M:%S'),
-            'vit_duration' : f"{duration:.2f} second"
+            'vit_duration': f"{duration:.2f} second",
         }
         return record_log_success
-    
+
     def log_update_record_success(self, record, record_id, updated_fields, start_time, end_time, duration, modul, write_date):
         gmt_7_now = datetime.now() - timedelta(hours=7)  # Odoo menggunakan UTC, belum diatur zona waktunya
         gmt_7_start_time = datetime.fromtimestamp(start_time) - timedelta(hours=7)
@@ -3647,13 +3646,13 @@ class SetLogSS:
             'vit_sync_desc': f"Data yang diupdate: id {record_id},  {updated_fields}",
             'vit_start_sync': gmt_7_start_time.strftime('%Y-%m-%d %H:%M:%S'),
             'vit_end_sync': gmt_7_end_time.strftime('%Y-%m-%d %H:%M:%S'),
-            'vit_duration' : f"{duration:.2f} second"
+            'vit_duration': f"{duration:.2f} second",
         }
         return record_log_success
-    
+
     def log_record_failed(self, record, modul, sync_status, write_date):
         gmt_7_now = datetime.now() - timedelta(hours=7)  # Odoo menggunakan UTC, belum diatur zona waktunya
-        
+
         if isinstance(sync_status, str) is False:
             sync_status = sync_status.args[0]
             sync_status = sync_status['data']['message']
@@ -3664,7 +3663,7 @@ class SetLogSS:
             'vit_trx_date': write_date,
             'vit_sync_date': gmt_7_now.strftime('%Y-%m-%d %H:%M:%S'),
             'vit_sync_status': 'Failed',
-            'vit_sync_desc': sync_status
+            'vit_sync_desc': sync_status,
         }
         return record_log_failed
 
@@ -3715,5 +3714,5 @@ class SetLogSS:
     def get_log_note_failed(self, key, desc):
         log_note_failed = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db,
                                                         self.target_client.uid, self.target_client.password, 'log.note',
-                                                        'search_read', [[['vit_trx_key', '=', key], ['vit_sync_desc', '=', desc] , ['vit_sync_status', '=', 'Failed']]])
+                                                        'search_read', [[['vit_trx_key', '=', key], ['vit_sync_desc', '=', desc], ['vit_sync_status', '=', 'Failed']]])
         return log_note_failed

@@ -1,6 +1,6 @@
 <odoo>
   <data>
-  
+
     <record model="ir.ui.view" id="view_stock_move_line_form">
       <field name="name">stock.move.line.form</field>
       <field name="model">stock.move.line</field>

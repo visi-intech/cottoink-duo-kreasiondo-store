@@ -1,7 +1,7 @@
 <odoo>
   <data>
 
-    
+
 
     <!-- form view-->
     <record model="ir.ui.view" id="view_pos_order_form">

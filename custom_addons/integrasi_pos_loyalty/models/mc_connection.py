@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Koneksi real-time Store -> MC untuk coupon POS.
 
 Kredensial MC tidak diisi manual di store. MC mengirim record setting.config
@@ -44,7 +43,7 @@ class McClient:
         if not raw:
             raise McCouponError(_(
                 "Koneksi ke MC belum tersedia di store ini. Jalankan sync dari MC dulu "
-                "agar koneksi Master Console (setting.config) terkirim ke store."
+                "agar koneksi Master Console (setting.config) terkirim ke store.",
             ))
         try:
             conf = json.loads(raw)
@@ -54,7 +53,7 @@ class McClient:
             self.password = conf['password']
         except (ValueError, KeyError, TypeError, AttributeError):
             raise McCouponError(_(
-                "Parameter %s tidak valid. Jalankan ulang sync dari MC.", MC_CONNECTION_PARAM
+                "Parameter %s tidak valid. Jalankan ulang sync dari MC.", MC_CONNECTION_PARAM,
             ))
 
     def _call(self, service, method, *args):

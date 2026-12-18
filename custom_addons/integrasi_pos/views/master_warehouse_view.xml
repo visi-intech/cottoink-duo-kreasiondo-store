@@ -8,15 +8,15 @@
         <field name="priority" eval="8"/>
         <field name="arch" type="xml">
             <tree string="List Warehouse">
-                <field name="warehouse_name"/>    
-                <field name="warehouse_code"/>   
-                <field name="warehouse_transit"/>   
-                <field name="id_mc_location"/>   
-                <field name="id_mc_transit"/>   
+                <field name="warehouse_name"/>
+                <field name="warehouse_code"/>
+                <field name="warehouse_transit"/>
+                <field name="id_mc_location"/>
+                <field name="id_mc_transit"/>
             </tree>
         </field>
     </record>
-    
+
 
     <!-- actions opening views on models -->
 

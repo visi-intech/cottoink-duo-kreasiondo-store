@@ -1,6 +1,5 @@
-from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
-  
+from odoo import fields, models
+
 
 class IrSequence(models.Model):
     _inherit = 'ir.sequence'
@@ -41,7 +40,7 @@ class IrSequence(models.Model):
 
     #             #warehouses = self.env['stock.warehouse'].search([])
     #             warehouse = self.env['stock.warehouse'].browse(warehouse_id)
-                
+
     #             #picking_type = self.env['stock.picking.type'].browse(picking_type_id)
     #             if picking_type and picking_type.warehouse_id:
     #                 vals['warehouse_name'] = picking_type.warehouse_id.name
@@ -53,4 +52,3 @@ class IrSequence(models.Model):
     #         vals['warehouse_name'] = 'Belum dapet value sequence_id'
 
     #     return super(IrSequence, self).create(vals)
-        

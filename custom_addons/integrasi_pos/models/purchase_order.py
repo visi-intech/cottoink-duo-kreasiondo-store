@@ -1,10 +1,5 @@
-import requests
-from datetime import datetime, timedelta
-import pytz
-from odoo.http import request
-import base64
-from odoo import models, fields, api, SUPERUSER_ID
-from odoo.exceptions import UserError
+from odoo import fields, models
+
 
 class PurchaseOrderIntegration(models.Model):
     _inherit = 'purchase.order'
@@ -23,7 +18,8 @@ class PurchaseOrderIntegration(models.Model):
                                'is_integrated': True})
                 for move in picking.move_ids_without_package:
                     move.write({'vit_line_number_sap': move.vit_line_number_sap})
-                
+
+
 class PurchaseOrderLineIntegration(models.Model):
     _inherit = 'purchase.order.line'
 

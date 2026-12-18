@@ -1,12 +1,11 @@
-from odoo import models, fields, _, api
-from odoo.exceptions import UserError
-import os
+
 from config import Config
-from odoo_client import OdooClient
 from data_transaksi import DataTransaksi
-from data_integrator import DataIntegrator
-from data_transaksiMCtoSS import DataTransaksiMCtoSS
 from decouple import config as get_config
+from odoo_client import OdooClient
+
+from odoo import fields, models
+
 
 class InheritManualSync(models.Model):
     _inherit = 'manual.sync'
@@ -44,7 +43,6 @@ class InheritManualSync(models.Model):
 
                         # Memanggil fungsi transfer_pos_order_invoice
                         integrator_transaksi.transfer_pos_order_invoice('pos.order', fields, 'Invoice', date_from, date_to)
-                    
 
         if __name__ == '__main__':
             main()

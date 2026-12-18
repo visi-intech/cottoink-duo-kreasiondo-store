@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 import logging
 
 from odoo import _, api, fields, models
@@ -83,7 +82,7 @@ class LoyaltyCard(models.Model):
         if not program:
             raise McCouponError(_(
                 "Coupon %s ada di MC, tetapi program \"%s\" belum ada di store ini. "
-                "Jalankan sync program dari MC terlebih dulu.", code, mc_card['program_name']
+                "Jalankan sync program dari MC terlebih dulu.", code, mc_card['program_name'],
             ))
         partner = self.env['res.partner']
         if mc_card['customer_code']:

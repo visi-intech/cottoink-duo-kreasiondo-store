@@ -1,5 +1,5 @@
-from odoo import models, fields, api, SUPERUSER_ID
-from odoo.exceptions import UserError
+from odoo import fields, models
+
 
 class SaleOrderLine(models.Model):
     _inherit = 'sale.order.line'

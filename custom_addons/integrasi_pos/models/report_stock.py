@@ -1,7 +1,5 @@
-from datetime import datetime, timedelta
-from odoo import models, fields, api
-from collections import defaultdict
-from odoo.exceptions import UserError, AccessError
+from odoo import api, fields, models
+
 
 class WizardGenerateStockLedger(models.TransientModel):
     _name = 'wizard.generate.stock.ledger'
@@ -24,6 +22,7 @@ class WizardGenerateStockLedger(models.TransientModel):
             'context': {},
         }
 
+
 class ReportStockAkhir(models.Model):
     _name = 'balance.stock'
     _description = 'Report Stock Akhir Real'
@@ -34,10 +33,10 @@ class ReportStockAkhir(models.Model):
     product_id = fields.Many2one('product.product', string='Product', tracking=True)
     location_id = fields.Many2one('stock.location', string="From", tracking=True)
     location_dest_id = fields.Many2one('stock.location', string="To", tracking=True)
-    stock_in = fields.Float(string="Stock In", tracking=True, digits=(16,3))
-    stock_out = fields.Float(string="Stock Out", tracking=True, digits=(16,3))
-    stock_akhir = fields.Float(string="Stock Akhir", tracking=True, digits=(16,3))
-    
+    stock_in = fields.Float(string="Stock In", tracking=True, digits=(16, 3))
+    stock_out = fields.Float(string="Stock Out", tracking=True, digits=(16, 3))
+    stock_akhir = fields.Float(string="Stock Akhir", tracking=True, digits=(16, 3))
+
     def get_report_stock_akhir(self):
         cr = self.env.cr
 
@@ -72,18 +71,18 @@ class ReportStockAkhir(models.Model):
                 location_dest_id,
                 -- Stock OUT: keluar dari internal (baik ke internal lain maupun non-internal)
                 COALESCE(SUM(
-                    CASE 
-                        WHEN src_usage = 'internal' 
-                        THEN quantity 
-                        ELSE 0 
+                    CASE
+                        WHEN src_usage = 'internal'
+                        THEN quantity
+                        ELSE 0
                     END
                 ), 0) AS stock_out,
                 -- Stock IN: masuk ke internal (baik dari internal lain maupun non-internal)
                 COALESCE(SUM(
-                    CASE 
+                    CASE
                         WHEN dest_usage = 'internal'
-                        THEN quantity 
-                        ELSE 0 
+                        THEN quantity
+                        ELSE 0
                     END
                 ), 0) AS stock_in
             FROM stock_moves
@@ -114,7 +113,7 @@ class ReportStockAkhir(models.Model):
                 'stock_out': stock_out,
                 'stock_akhir': stock_akhir,
                 'location_id': location_id,
-                'location_dest_id': location_dest_id
+                'location_dest_id': location_dest_id,
             })
 
         if bulk_data:

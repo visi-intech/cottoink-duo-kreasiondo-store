@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 {
     'name': "POS-VIT-STORE",
     'version': '17.0.1.0.0',
-    'category': 'Point Of sale', 
-    'summary': """                              
+    'category': 'Point Of sale',
+    'summary': """
         Modul Integrasi POS-VIT 2.0""",
     'description': """
         POS-VIT 2.0 Store

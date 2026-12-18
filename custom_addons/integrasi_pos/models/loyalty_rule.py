@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import fields, models
 
 
@@ -9,8 +8,8 @@ class LoyaltyRuleInherit(models.Model):
     id_mc = fields.Char(string="ID MC", default=False)
     reward_point_amount = fields.Float(
         digits=(16, 5),  # Total 16 digit, 5 angka di belakang koma
-        default=1, 
-        string="Reward"
+        default=1,
+        string="Reward",
     )
 
     apply_days = fields.Selection([
@@ -28,7 +27,7 @@ class LoyaltyRuleInherit(models.Model):
 
     member_category_ids = fields.Many2many(
         "res.partner.category",
-        string="Allowed Member Categories"
+        string="Allowed Member Categories",
     )
 
     def _export_for_loyalty_pos(self):

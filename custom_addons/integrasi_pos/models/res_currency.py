@@ -1,6 +1,5 @@
-from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
-  
+from odoo import fields, models
+
 
 class ResCurrency(models.Model):
     _inherit = 'res.currency'

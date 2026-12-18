@@ -1,5 +1,4 @@
-# -*- coding: utf-8 -*-
-from odoo import fields, models, api, _
+from odoo import fields, models
 
 
 class PosConfigInherit(models.Model):
@@ -28,7 +27,6 @@ class PosConfigInherit(models.Model):
         manager_id = config.get_param('pos.manager_id')
         manager = self.env['hr.employee'].browse(int(manager_id)) if manager_id and manager_id.isdigit() else None
         manager_pin = manager.pin if manager and hasattr(manager, 'pin') else ''
-        
+
         for record in self:
             record.manager_pin = manager_pin
-    

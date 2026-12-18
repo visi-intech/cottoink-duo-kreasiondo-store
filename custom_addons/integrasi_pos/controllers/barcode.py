@@ -1,6 +1,7 @@
 from odoo import http
 from odoo.http import request
 
+
 class BarcodeConfigController(http.Controller):
 
     @http.route('/pos/get_barcode_settings', type='json', auth='public')
@@ -11,5 +12,5 @@ class BarcodeConfigController(http.Controller):
             'digit_akhir': config.digit_akhir,
             'prefix_timbangan': config.prefix_timbangan,
             'panjang_barcode': config.panjang_barcode,
-            'multiple_barcode_activate': config.multiple_barcode_activate
+            'multiple_barcode_activate': config.multiple_barcode_activate,
         }

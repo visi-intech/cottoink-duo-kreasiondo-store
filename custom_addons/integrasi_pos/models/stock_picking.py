@@ -1,7 +1,8 @@
-from odoo import models, fields, api, _
-from odoo.exceptions import UserError, ValidationError
-from odoo.tools import float_compare
 import random
+
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError
+from odoo.tools import float_compare
 
 
 class StockPicking(models.Model):
@@ -104,7 +105,7 @@ class StockPicking(models.Model):
             if picking.picking_type_id.code == 'internal' \
                     and picking.location_id.id == picking.location_dest_id.id:
                 raise UserError(_(
-                    "Cannot validate %s: Source and destination locations are the same."
+                    "Cannot validate %s: Source and destination locations are the same.",
                 ) % picking.name)
 
         return super(StockPicking, self).button_validate()

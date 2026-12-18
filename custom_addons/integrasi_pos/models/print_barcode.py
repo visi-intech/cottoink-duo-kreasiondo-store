@@ -95,7 +95,7 @@
 #     #Filter date
 #     start_date = fields.Datetime(string="Date From")
 #     end_date = fields.Datetime(string="Date To", default=lambda self: fields.Date.today())
-    
+
 #     #Document Inventory
 #     doc_type = fields.Selection([('receipt', 'GRPO'), ('good_receipts', 'Good Receipts'), ('ts_out', 'TS Out'), ('ts_in', 'TS In')], string="Tipe Dokumen")
 
@@ -110,25 +110,25 @@
 #         """Get standard paper sizes using papersize library"""
 #         try:
 #             import papersize
-            
+
 #             # Get standard paper sizes from papersize library
 #             paper_sizes = []
-            
+
 #             # ISO A series
 #             for size in ['a0', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8']:
 #                 width_mm = papersize.parse_length(papersize.SIZES[size][0]) * 25.4  # convert inches to mm
 #                 height_mm = papersize.parse_length(papersize.SIZES[size][1]) * 25.4  # convert inches to mm
 #                 paper_sizes.append((size, f"{size.upper()} ({width_mm:.1f} × {height_mm:.1f} mm)"))
-            
+
 #             # Common North American sizes
 #             for size in ['letter', 'legal', 'tabloid']:
 #                 width_mm = papersize.parse_length(papersize.SIZES[size][0]) * 25.4  # convert inches to mm
 #                 height_mm = papersize.parse_length(papersize.SIZES[size][1]) * 25.4  # convert inches to mm
 #                 paper_sizes.append((size, f"{size.title()} ({width_mm:.1f} × {height_mm:.1f} mm)"))
-            
+
 #             # Add custom option
 #             paper_sizes.append(('custom', 'Custom'))
-            
+
 #             return paper_sizes
 #         except ImportError:
 #             # Fallback if papersize library is not available
@@ -147,7 +147,7 @@
 #                 ('tabloid', 'Tabloid (279.4 × 431.8 mm)'),
 #                 ('custom', 'Custom'),
 #             ]
-    
+
 #     def _get_paper_size_dimensions(self, size_key):
 #         """Get dimensions (width, height) in mm for the given paper size key"""
 #         try:
@@ -174,10 +174,10 @@
 #                 'tabloid': (279.4, 431.8),
 #             }
 #             return fallback_sizes.get(size_key.lower(), (210.0, 297.0))  # Default to A4 if not found
-            
+
 #         # Default to A4 if size not in papersize library
 #         return (210.0, 297.0)
-    
+
 #     @api.onchange('size_kertas')
 #     def _onchange_size_kertas(self):
 #         """Update lebar and tinggi fields when paper size changes"""
@@ -191,25 +191,25 @@
 #         """
 #         # Clear existing product lines
 #         self.product_line_ids = [(5, 0, 0)]
-        
+
 #         # If doc_type is not selected, do nothing
 #         if not self.doc_type:
 #             return
-            
+
 #         # Validate dates are provided
 #         if not self.start_date or not self.end_date:
 #             return {'warning': {
 #                 'title': 'Information',
 #                 'message': 'Mohon tentukan Tanggal Mulai dan Tanggal Akhir terlebih dahulu.'
 #             }}
-            
+
 #         # Validate date range
 #         if self.end_date < self.start_date:
 #             return {'warning': {
 #                 'title': 'Warning',
 #                 'message': 'Tanggal Akhir tidak boleh lebih awal dari Tanggal Mulai.'
 #             }}
-            
+
 #         # Mapping dari pilihan doc_type ke nama picking_type_id.name
 #         doc_type_mapping = {
 #             'receipt': 'GRPO',
@@ -219,7 +219,7 @@
 #         }
 
 #         picking_type_name = doc_type_mapping.get(self.doc_type)
-        
+
 #         if not picking_type_name:
 #             return {'warning': {
 #                 'title': 'Warning',
@@ -276,17 +276,17 @@
 #                 'jumlah_copy': 1.0,
 #                 'tanggal_masuk': product_data['receipt_date']
 #             }))
-            
+
 #         # Update product_line_ids with new records
 #         if product_lines:
 #             self.product_line_ids = product_lines
-    
+
 #     @api.model
 #     def _get_printer_selection(self):
 #         """Get available printers as selection options"""
 #         printers = self._get_system_printers()
 #         return [(printer, printer) for printer in printers]
-    
+
 #     @api.model
 #     def _get_system_printers(self):
 #         """
@@ -295,7 +295,7 @@
 #         """
 #         printers = []
 #         system = platform.system()
-        
+
 #         try:
 #             if system == "Windows":
 #                 try:
@@ -306,17 +306,17 @@
 #                         printers.append(printer_name)
 #                 except ImportError:
 #                     # Fallback if win32print is not available
-#                     output = subprocess.check_output(['wmic', 'printer', 'get', 'name'], 
-#                                                     universal_newlines=True, 
+#                     output = subprocess.check_output(['wmic', 'printer', 'get', 'name'],
+#                                                     universal_newlines=True,
 #                                                     shell=True)
 #                     for line in output.split('\n'):
 #                         if line.strip() and line.strip().lower() != 'name':
 #                             printers.append(line.strip())
-            
+
 #             elif system == "Linux" or system == "Darwin":  # Linux or macOS
 #                 # Try lpstat (CUPS)
 #                 try:
-#                     output = subprocess.check_output(['lpstat', '-a'], 
+#                     output = subprocess.check_output(['lpstat', '-a'],
 #                                                    universal_newlines=True)
 #                     for line in output.split('\n'):
 #                         if line.strip():
@@ -326,7 +326,7 @@
 #                 except:
 #                     # Fallback to lpadmin or lpc
 #                     try:
-#                         output = subprocess.check_output(['lpc', 'status'], 
+#                         output = subprocess.check_output(['lpc', 'status'],
 #                                                        universal_newlines=True)
 #                         current_printer = None
 #                         for line in output.split('\n'):
@@ -345,16 +345,16 @@
 #                                             printers.append(printer_name)
 #                             except:
 #                                 pass
-        
+
 #         except Exception as e:
 #             # Just return empty list on error instead of raising exception
 #             # since this is called during field selection initialization
 #             return []
-        
+
 #         # Add a 'None' option if needed
 #         if not printers:
 #             printers = [('none', 'No printers found')]
-            
+
 #         return printers
 
 #     @api.model
@@ -386,7 +386,7 @@
 #         if 'fields' in res and 'available_fonts' in res['fields']:
 #             res['fields']['available_fonts']['selection'] = fonts
 #         return res
-    
+
 #     def _get_page_size(self):
 #         """Get page size based on configuration"""
 #         if self.size_kertas and self.size_kertas != 'custom':
@@ -402,13 +402,13 @@
 #         if self.orientasi == 'landscape':
 #             return (height_pts, width_pts)  # Swap dimensions for landscape
 #         return (width_pts, height_pts)  # Portrait orientation
-    
+
 #     def _create_barcode_drawing(self, barcode_value, width=50*mm, height=20*mm):
 #         """Create a barcode using ReportLab's built-in functionality."""
 #         try:
 #             # Default to Code128 if no barcode type selected (more versatile)
 #             barcode_type = self.available_fonts_barcode or 'code128'
-            
+
 #             # Map python-barcode types to ReportLab barcode types
 #             barcode_type_mapping = {
 #                 'ean13': 'EAN13',
@@ -424,9 +424,9 @@
 #                 'jan': 'JAN',
 #                 'pzn': 'PZN',
 #             }
-            
+
 #             reportlab_barcode_type = barcode_type_mapping.get(barcode_type, 'Code128')
-            
+
 #             # Handle specific barcode type requirements
 #             if reportlab_barcode_type == 'EAN13' and len(barcode_value) < 12:
 #                 # EAN13 needs at least 12 digits (13th is checksum)
@@ -434,7 +434,7 @@
 #             elif reportlab_barcode_type == 'EAN8' and len(barcode_value) < 7:
 #                 # EAN8 needs at least 7 digits (8th is checksum)
 #                 barcode_value = barcode_value.zfill(7)
-            
+
 #             # Create the barcode drawing using ReportLab's built-in functionality
 #             barcode_drawing = createBarcodeDrawing(
 #                 reportlab_barcode_type,
@@ -443,7 +443,7 @@
 #                 height=height,
 #                 humanReadable=False  # Don't add text, we'll do it separately
 #             )
-            
+
 #             return barcode_drawing
 #         except Exception as e:
 #             # If ReportLab's built-in function fails, provide fallback that always works
@@ -463,30 +463,30 @@
 #                 drawing = Drawing(width, height)
 #                 drawing.add(String(width/2, height/2, f"Invalid: {barcode_value}", textAnchor='middle'))
 #                 return drawing
-    
+
 #     def action_print_barcode(self):
 #         """Action to print barcodes for selected products"""
 #         if not self.product_line_ids:
 #             raise ValidationError("No products selected for printing barcodes.")
-        
+
 #         # Collect product IDs and copies only for products with barcodes
 #         product_data = {}
 #         for line in self.product_line_ids:
 #             if line.product_id.barcode:  # Only include products with barcodes
 #                 product_data[line.product_id.id] = int(line.jumlah_copy)
-        
+
 #         if not product_data:
 #             raise ValidationError("None of the selected products have barcodes assigned. Please assign barcodes to products first.")
-        
+
 #         # Optionally, inform the user about skipped products
 #         skipped_products = self.product_line_ids.filtered(lambda l: not l.product_id.barcode).mapped('product_id.name')
 #         if skipped_products:
 #             message = f"Note: {len(skipped_products)} products without barcodes were skipped."
 #             # You could log this or add it to a notification but we'll proceed with the ones that have barcodes
-        
+
 #         # Pass the product data to generate_barcode_pdf
 #         return self.generate_barcode_pdf(product_data)
-        
+
 #     # Update your generate_barcode_pdf method to handle copies per product
 #     def generate_barcode_pdf(self, product_data):
 #         """Generate PDF with barcodes for selected products, supporting custom fonts and copies."""
@@ -497,7 +497,7 @@
 #         # Get page size based on the selected paper size or custom dimensions
 #         page_size = self._get_page_size()
 #         c = canvas.Canvas(file_path, pagesize=page_size)
-        
+
 #         # Get the dimensions of the page in the correct orientation
 #         page_width, page_height = page_size
 
@@ -600,7 +600,7 @@
 #                 max_cols = int(self.jumlah_kolom) // spacing_factor
 #                 if max_cols < 1:
 #                     max_cols = 1  # Ensure at least one column
-                    
+
 #                 if current_col >= max_cols:
 #                     current_col = 0
 #                     current_row += 1
@@ -635,82 +635,82 @@
 #         """Open the generated PDF in a new browser tab"""
 #         if not self.barcode_pdf:
 #             raise ValidationError("No barcode PDF has been generated yet.")
-            
+
 #         filename = self.barcode_filename or f"barcodes_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
-        
+
 #         return {
 #             'type': 'ir.actions.act_url',
 #             'url': f'/web/content/?model=print.barcode&id={self.id}&field=barcode_pdf&filename={filename}',
 #             'target': 'new',
 #         }
 
-    
+
 #     def action_print_to_printer(self):
 #         """Send the generated PDF directly to the selected printer"""
 #         if not self.nama_printer:
 #             raise ValidationError("Please select a printer.")
-        
+
 #         if not self.barcode_pdf:
 #             raise ValidationError("No barcode PDF generated. Please generate barcode first.")
-        
+
 #         # This is where you would integrate with a printing system
 #         # The implementation depends on your server setup and printing system
 #         try:
 #             # Decode the PDF
 #             pdf_data = base64.b64decode(self.barcode_pdf)
-            
+
 #             # Create temporary file
 #             temp_file = tempfile.NamedTemporaryFile(delete=False, suffix='.pdf')
 #             file_path = temp_file.name
 #             temp_file.write(pdf_data)
 #             temp_file.close()
-            
+
 #             # Print using the printer's system name
 #             printer_name = self.nama_printer.system_name
 #             os.system(f'lpr -P {printer_name} {file_path}')
-            
+
 #             # Clean up
 #             os.unlink(file_path)
-            
+
 #             return {'type': 'ir.actions.client', 'tag': 'reload'}
-        
+
 #         except Exception as e:
 #             raise ValidationError(f"Error printing: {str(e)}")
 
 # class PrintBarcodeProductLine(models.Model):
 #     _name = "print.barcode.product.line"
 #     _description = "Print Barcode Product Line"
-    
+
 #     barcode_id = fields.Many2one('print.barcode', string='Barcode Print', ondelete='cascade')
 #     product_id = fields.Many2one('product.product', string='Product')
 #     product_name = fields.Char(string='Product Name', related='product_id.name', readonly=True)
 #     jumlah_copy = fields.Float(string="Jumlah Copy", default=1.0)
 #     harga_jual = fields.Float(string="Harga Jual", related='product_id.list_price', readonly=True)
 #     tanggal_masuk = fields.Date(string="Tanggal Masuk")
-    
+
 #     @api.onchange('product_id')
 #     def _onchange_product_id(self):
 #         if self.product_id:
 #             self.harga_jual = self.product_id.list_price
 #             # Find the latest receipt date for this product
 #             self.tanggal_masuk = self._get_product_receipt_date()
-    
+
 #     def _get_product_receipt_date(self):
 #         """Get the receipt date from stock.picking for GRPO or Goods Receipts"""
 #         if not self.product_id:
 #             return False
-            
+
 #         # Find stock moves for this product in GRPO or Goods Receipts pickings
 #         stock_moves = self.env['stock.move'].search([
 #             ('product_id', '=', self.product_id.id),
 #             ('state', '=', 'done'),
 #             ('picking_id.picking_type_id.name', 'in', ['GRPO', 'Goods Receipts']),
 #         ], order='date desc', limit=1)
-        
+
 #         if stock_moves:
 #             # Convert datetime to date
 #             return fields.Date.to_date(stock_moves.date)
-        
+
 #         # Alternative approach: search directly in stock.picking
 #         if not stock_moves:
 #             picking = self.env['stock.picking'].search([
@@ -718,20 +718,20 @@
 #                 ('state', '=', 'done'),
 #                 ('move_ids_without_package.product_id', '=', self.product_id.id)
 #             ], order='date_done desc', limit=1)
-            
+
 #             if picking:
 #                 return fields.Date.to_date(picking.scheduled_date)
-                
+
 #         return False
 
 # class PrinterList(models.Model):
 #     _name = "printer.list"
 #     _description = "Printer List"
-    
+
 #     name = fields.Char(string="Printer Name")
 #     system_name = fields.Char(string="System Printer Name")
 #     is_active = fields.Boolean(string="Active", default=True)
-    
+
 #     @api.model
 #     def get_system_printers(self):
 #         """
@@ -740,7 +740,7 @@
 #         """
 #         printers = []
 #         system = platform.system()
-        
+
 #         try:
 #             if system == "Windows":
 #                 try:
@@ -751,17 +751,17 @@
 #                         printers.append(printer_name)
 #                 except ImportError:
 #                     # Fallback jika win32print tidak tersedia
-#                     output = subprocess.check_output(['wmic', 'printer', 'get', 'name'], 
-#                                                     universal_newlines=True, 
+#                     output = subprocess.check_output(['wmic', 'printer', 'get', 'name'],
+#                                                     universal_newlines=True,
 #                                                     shell=True)
 #                     for line in output.split('\n'):
 #                         if line.strip() and line.strip().lower() != 'name':
 #                             printers.append(line.strip())
-            
+
 #             elif system == "Linux" or system == "Darwin":  # Linux atau macOS
 #                 # Coba lpstat (CUPS)
 #                 try:
-#                     output = subprocess.check_output(['lpstat', '-a'], 
+#                     output = subprocess.check_output(['lpstat', '-a'],
 #                                                    universal_newlines=True)
 #                     for line in output.split('\n'):
 #                         if line.strip():
@@ -771,7 +771,7 @@
 #                 except:
 #                     # Fallback ke lpadmin atau lpc
 #                     try:
-#                         output = subprocess.check_output(['lpc', 'status'], 
+#                         output = subprocess.check_output(['lpc', 'status'],
 #                                                        universal_newlines=True)
 #                         current_printer = None
 #                         for line in output.split('\n'):
@@ -790,19 +790,19 @@
 #                                             printers.append(printer_name)
 #                             except:
 #                                 pass
-        
+
 #         except Exception as e:
 #             raise UserError(_("Failed to get system printers: %s") % str(e))
-        
+
 #         return printers
-    
+
 #     def action_load_system_printers(self):
 #         """
 #         Action untuk memuat printer sistem ke dalam database Odoo
 #         """
 #         printers = self.env['printer.list'].get_system_printers()
 #         existing_printers = self.env['printer.list'].search([]).mapped('system_name')
-        
+
 #         new_printers_count = 0
 #         for printer in printers:
 #             if printer not in existing_printers:
@@ -812,13 +812,13 @@
 #                     'is_active': True
 #                 })
 #                 new_printers_count += 1
-        
+
 #         return {
 #             'type': 'ir.actions.client',
 #             'tag': 'display_notification',
 #             'params': {
 #                 'title': _('Printers Loaded'),
-#                 'message': _('%s printers detected and %s new printers added to the system') % 
+#                 'message': _('%s printers detected and %s new printers added to the system') %
 #                           (len(printers), new_printers_count),
 #                 'sticky': False,
 #                 'next': {
@@ -826,12 +826,12 @@
 #                 }
 #             }
 #         }
-    
-    
+
+
 # class PaperSize(models.Model):
 #     _name = "paper.size"
 #     _description = "Paper Size"
-    
+
 #     name = fields.Char(string="Paper Name", required=True)
 #     width = fields.Float(string="Width (mm)", required=True)
 #     height = fields.Float(string="Height (mm)", required=True)

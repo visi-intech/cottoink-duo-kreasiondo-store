@@ -6,9 +6,9 @@
       <field name="name">end.shift.tree</field>
       <field name="model">end.shift</field>
       <field name="arch" type="xml">
-        <tree decoration-info="state == 'opened'" 
-              decoration-warning="state == 'in_progress'" 
-              decoration-danger="state == 'closed'" 
+        <tree decoration-info="state == 'opened'"
+              decoration-warning="state == 'in_progress'"
+              decoration-danger="state == 'closed'"
               decoration-success="state == 'finished'">
           <field name="cashier_id" string="Cashier"/>
           <field name="session_id" string="Session"/>
@@ -53,11 +53,11 @@
       <field name="arch" type="xml">
         <form>
           <header>
-            <button name="action_start_progress" string="Start Progress" type="object" 
+            <button name="action_start_progress" string="Start Progress" type="object"
                     class="oe_highlight" invisible="state not in ('opened')"/>
-            <button name="action_close" string="Close" type="object" 
+            <button name="action_close" string="Close" type="object"
                     class="oe_highlight" invisible="state not in ('in_progress')"/>
-            <button name="action_finish" string="Finish" type="object" 
+            <button name="action_finish" string="Finish" type="object"
                     class="oe_highlight" invisible="state not in ('closed')"/>
             <field name="state" widget="statusbar" statusbar_visible="opened,in_progress,closed,finished"/>
           </header>
@@ -69,13 +69,13 @@
             </div>
             <group>
               <group string="End Of Shift">
-                <field name="doc_num" readonly="1"/>   
-                <field name="cashier_id" readonly="1"/>   
-                <field name="session_id" readonly="1"/>    
-                <field name="start_date" readonly="1"/>    
-                <field name="end_date" readonly="1"/> 
-                <field name="modal"/> 
-                <field name="is_integrated" string="Integrated" readonly="1"/>                  
+                <field name="doc_num" readonly="1"/>
+                <field name="cashier_id" readonly="1"/>
+                <field name="session_id" readonly="1"/>
+                <field name="start_date" readonly="1"/>
+                <field name="end_date" readonly="1"/>
+                <field name="modal"/>
+                <field name="is_integrated" string="Integrated" readonly="1"/>
               </group>
             </group>
             <notebook>
@@ -90,9 +90,9 @@
                     <field name="expected_amount" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
                     <field name="amount_difference" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
                     <!-- ✅ Tombol Update untuk convenience saat state finished -->
-                    <button name="action_open_pin_wizard" 
-                      string="Update with PIN" 
-                      type="object" 
+                    <button name="action_open_pin_wizard"
+                      string="Update with PIN"
+                      type="object"
                       icon="fa-lock"
                       invisible="parent.state != 'finished' or session_state == 'closed'"
                       class="btn-warning"/>
@@ -174,15 +174,15 @@
             <div class="alert alert-warning" role="alert">
               <h4><i class="fa fa-exclamation-triangle"/> Terdapat Selisih Jumlah (Minus)</h4>
               <p>Metode pembayaran berikut memiliki selisih jumlah (kurang dari seharusnya):</p>
-              <field name="lines_info" readonly="1" nolabel="1" 
+              <field name="lines_info" readonly="1" nolabel="1"
                     style="font-weight: bold; color: #d9534f; margin: 10px 0;"/>
               <p><strong>Silakan isi catatan yang menjelaskan alasan terjadinya selisih sebelum menyelesaikan shift ini.</strong></p>
             </div>
 
             <field name="end_shift_id" invisible="1"/>
-            <field name="vit_notes" 
+            <field name="vit_notes"
                   string="Catatan"
-                  nolabel="1" 
+                  nolabel="1"
                   placeholder="Contoh: Uang tunai kurang karena selisih hitung kasir, kesalahan pembulatan, dll..."
                   required="1"
                   options="{'resizable': true}"
@@ -193,9 +193,9 @@
             </div>
           </sheet>
           <footer>
-            <button name="action_confirm_and_finish" 
-                    string="Simpan Catatan &amp; Selesaikan Shift" 
-                    type="object" 
+            <button name="action_confirm_and_finish"
+                    string="Simpan Catatan &amp; Selesaikan Shift"
+                    type="object"
                     class="btn-primary"/>
             <button string="Batal" class="btn-secondary" special="cancel"/>
           </footer>

@@ -1,5 +1,5 @@
-from odoo import models, fields, _, api
-from odoo.exceptions import UserError
+from odoo import fields, models
+
 
 class ManualSyncIntegratiion(models.Model):
     _name = 'manual.sync'
@@ -10,7 +10,7 @@ class ManualSyncIntegratiion(models.Model):
     date_from = fields.Date(string='Date from')
     date_to = fields.Date(string='Date To')
     sync_model = fields.Selection([('pos invoice', 'Invoice')], string='Modules')
-    
+
     special_sync_ids = fields.One2many('manual.sync.line', 'special_sync_id', string='Special Sync Ids', readonly=True)
 
     def action_start(self):
@@ -18,6 +18,8 @@ class ManualSyncIntegratiion(models.Model):
 
     def action_stop(self):
         pass
+
+
 class ManualSyncIntegrationLine(models.Model):
     _name = 'manual.sync.line'
     _description = 'Manual Sync For Integration'

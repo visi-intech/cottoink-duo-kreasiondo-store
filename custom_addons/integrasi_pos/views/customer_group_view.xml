@@ -47,11 +47,11 @@
     </record>
 
     <!-- Menu untuk Customer Group dalam Contacts Configuration -->
-    <menuitem 
-        id="menu_customer_group" 
-        name="Customer Groups" 
-        parent="contacts.res_partner_menu_config" 
-        action="action_customer_group" 
+    <menuitem
+        id="menu_customer_group"
+        name="Customer Groups"
+        parent="contacts.res_partner_menu_config"
+        action="action_customer_group"
         sequence="10"/>
 
   </data>

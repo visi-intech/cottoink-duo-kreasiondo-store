@@ -1,15 +1,18 @@
-from odoo import models, fields, api
+from datetime import datetime
+
 from pytz import timezone
-from datetime import datetime, timedelta
+
+from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+
 
 class InventoryAdjustment(models.Model):
     _inherit = 'stock.quant'
 
     doc_num = fields.Many2one(
-        'inventory.stock', 
+        'inventory.stock',
         string="Inventory Counting",
-        domain="[('state', '=', 'closed')]"  # ✅ Filter hanya yang closed
+        domain="[('state', '=', 'closed')]",  # ✅ Filter hanya yang closed
     )
 
     @api.onchange('doc_num')
@@ -19,14 +22,14 @@ class InventoryAdjustment(models.Model):
             # ✅ Validasi tambahan: pastikan status closed
             if self.doc_num.state != 'closed':
                 raise ValidationError("Hanya Inventory Counting dengan status 'Closed' yang bisa dipilih.")
-            
+
             # Cari line yang match
             inventory_counting_line = self.doc_num.inventory_counting_ids.filtered(
-                lambda line: line.product_id.id == self.product_id.id 
+                lambda line: line.product_id.id == self.product_id.id
                 and line.location_id.id == self.location_id.id
-                and (line.lot_id.id == self.lot_id.id if self.lot_id else not line.lot_id)
+                and (line.lot_id.id == self.lot_id.id if self.lot_id else not line.lot_id),
             )
-            
+
             if inventory_counting_line:
                 line = inventory_counting_line[0]
                 self.inventory_quantity = line.difference_qty
@@ -40,23 +43,24 @@ class InventoryAdjustment(models.Model):
                 if quant.doc_num.state != 'closed':
                     raise ValidationError(
                         f"Inventory Counting '{quant.doc_num.doc_num}' harus berstatus 'Closed' "
-                        "sebelum dapat diaplikasikan."
+                        "sebelum dapat diaplikasikan.",
                     )
-                
+
                 inventory_stock = quant.doc_num
-                
+
                 inventory_counting_line = inventory_stock.inventory_counting_ids.filtered(
-                    lambda line: line.product_id.id == quant.product_id.id 
+                    lambda line: line.product_id.id == quant.product_id.id
                     and line.location_id.id == quant.location_id.id
-                    and (line.lot_id.id == quant.lot_id.id if quant.lot_id else not line.lot_id)
+                    and (line.lot_id.id == quant.lot_id.id if quant.lot_id else not line.lot_id),
                 )
-                
+
                 if inventory_counting_line:
                     line = inventory_counting_line[0]
                     quant.inventory_quantity = line.difference_qty
                     quant.inventory_quantity_set = True
-        
+
         return super(InventoryAdjustment, self).action_apply_inventory()
+
 
 class InventoryStock(models.Model):
     _name = "inventory.stock"
@@ -89,13 +93,13 @@ class InventoryStock(models.Model):
         Method untuk mengaplikasikan inventory counting ke stock.quant
         """
         self.ensure_one()
-        
+
         if self.state != 'counted':
             raise ValidationError("Inventory harus dalam status 'Counted' sebelum diaplikasikan.")
-        
+
         StockQuant = self.env['stock.quant']
         applied_count = 0
-        
+
         for line in self.inventory_counting_ids:
             # Cari stock.quant yang sesuai
             quant = StockQuant.search([
@@ -105,7 +109,7 @@ class InventoryStock(models.Model):
                 ('package_id', '=', False),
                 ('owner_id', '=', False),
             ], limit=1)
-            
+
             if quant:
                 # Update quant yang sudah ada
                 quant.write({
@@ -129,10 +133,10 @@ class InventoryStock(models.Model):
                     'user_id': self.env.user.id,
                 })
                 applied_count += 1
-        
+
         # Update status
         self.is_integrated = True
-        
+
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
@@ -141,7 +145,7 @@ class InventoryStock(models.Model):
                 'message': f'Inventory counting berhasil diaplikasikan ke {applied_count} stock quant(s).',
                 'type': 'success',
                 'sticky': False,
-            }
+            },
         }
 
     def _get_next_sequence(self):
@@ -150,7 +154,7 @@ class InventoryStock(models.Model):
             max_seq = max(self.inventory_counting_ids.mapped('sequence') or [0])
             return max_seq + 1
         return 1
-    
+
     def _reorder_lines(self):
         """Reorder all lines to maintain newest-first order"""
         lines = list(self.inventory_counting_ids)
@@ -162,38 +166,38 @@ class InventoryStock(models.Model):
     def default_get(self, fields_list):
         """Override default_get to automatically populate certain fields when creating a new record."""
         res = super(InventoryStock, self).default_get(fields_list)
-        
+
         # Set default create_date and inventory_date to current datetime
         current_datetime = fields.Datetime.now()
         if 'create_date' in fields_list:
             res['create_date'] = current_datetime
         if 'inventory_date' in fields_list:
             res['inventory_date'] = current_datetime
-        
+
         # Set default company_id to the user's current company
         if 'company_id' in fields_list:
             res['company_id'] = self.env.company.id
-        
+
         # Set default warehouse - get the first warehouse associated with the current company
         if 'warehouse_id' in fields_list:
             warehouse = self.env['stock.warehouse'].search([
-                ('company_id', '=', self.env.company.id)
+                ('company_id', '=', self.env.company.id),
             ], limit=1)
             if warehouse:
                 res['warehouse_id'] = warehouse.id
-                
+
                 # Also trigger location setting if warehouse is set and location is in fields_list
                 if 'location_id' in fields_list and warehouse.view_location_id:
                     # Find stock location under this warehouse's view_location
                     stock_location = self.env['stock.location'].search([
                         ('location_id', '=', warehouse.view_location_id.id),
-                        ('name', '=', 'Stock')
+                        ('name', '=', 'Stock'),
                     ], limit=1)
                     if stock_location:
                         res['location_id'] = stock_location.id
-        
+
         return res
-    
+
     @api.model
     def process_barcode_from_wizard(self, inventory_id, barcode, quantity=1.0):
         """Process barcode with quantity input from wizard"""
@@ -212,7 +216,7 @@ class InventoryStock(models.Model):
 
             # Cari produk berdasarkan barcode penuh terlebih dahulu
             product = self.env['product.product'].search([
-                ('barcode', '=', search_barcode)
+                ('barcode', '=', search_barcode),
             ], limit=1)
 
             # Jika tidak ditemukan produk dan ada konfigurasi panjang_barcode,
@@ -220,11 +224,11 @@ class InventoryStock(models.Model):
             if not product and barcode_config.panjang_barcode:
                 # Potong barcode satu karakter lebih sedikit dari yang dikonfigurasi (panjang_barcode - 1)
                 search_barcode = barcode[:barcode_config.panjang_barcode - 1]
-                
+
                 # Cari produk dengan barcode yang sudah dipotong
                 product = self.env['product.product'].search([
                     ('barcode', '=', search_barcode),
-                    ('to_weight', '=', True)  # Hanya untuk produk to_weight=True
+                    ('to_weight', '=', True),  # Hanya untuk produk to_weight=True
                 ], limit=1)
 
             if not product:
@@ -232,7 +236,7 @@ class InventoryStock(models.Model):
 
             # Cari line dengan produk ini
             existing_line = inventory.inventory_counting_ids.filtered(
-                lambda l: l.product_id.id == product.id and l.location_id.id == inventory.location_id.id
+                lambda l: l.product_id.id == product.id and l.location_id.id == inventory.location_id.id,
             )
 
             if existing_line:
@@ -261,7 +265,7 @@ class InventoryStock(models.Model):
                 'message': f"✅ Barcode {barcode} berhasil.\nProduk: {product.name}\nQty ditambahkan: {quantity}\nTotal Counted: {total_qty}",
                 'product_name': product.name,
                 'added_qty': quantity,
-                'total_qty': total_qty
+                'total_qty': total_qty,
             }
 
         except ValidationError as ve:
@@ -296,7 +300,7 @@ class InventoryStock(models.Model):
 
         # Cari produk berdasarkan barcode penuh terlebih dahulu
         product = self.env['product.product'].search([
-            ('barcode', '=', search_barcode)
+            ('barcode', '=', search_barcode),
         ], limit=1)
 
         # Jika tidak ditemukan produk dan ada konfigurasi panjang_barcode,
@@ -304,11 +308,11 @@ class InventoryStock(models.Model):
         if not product and barcode_config.panjang_barcode:
             # Potong barcode satu karakter lebih sedikit dari yang dikonfigurasi (panjang_barcode - 1)
             search_barcode = barcode_value[:barcode_config.panjang_barcode - 1]
-            
+
             # Cari produk dengan barcode yang sudah dipotong
             product = self.env['product.product'].search([
                 ('barcode', '=', search_barcode),
-                ('to_weight', '=', True)  # Hanya untuk produk to_weight=True
+                ('to_weight', '=', True),  # Hanya untuk produk to_weight=True
             ], limit=1)
 
         if not product:
@@ -316,7 +320,7 @@ class InventoryStock(models.Model):
 
         # Cek apakah sudah ada line dengan produk yang sama
         existing_line = self.inventory_counting_ids.filtered(
-            lambda l: l.product_id.id == product.id and l.location_id.id == self.location_id.id
+            lambda l: l.product_id.id == product.id and l.location_id.id == self.location_id.id,
         )
 
         # Dapatkan sequence tertinggi untuk line baru
@@ -326,7 +330,7 @@ class InventoryStock(models.Model):
             # Jika line sudah ada, perbarui qty dan sequence
             # Gunakan command (1, id, values) untuk update
             new_commands = []
-            
+
             for line in self.inventory_counting_ids:
                 if line.id == existing_line.id or (not line.id and line == existing_line):
                     # Update existing line dengan qty baru dan sequence tertinggi
@@ -346,7 +350,7 @@ class InventoryStock(models.Model):
                         new_commands.append((4, line.id, 0))
                     else:
                         new_commands.append((4, line.id, 0))
-            
+
             if new_commands:
                 self.inventory_counting_ids = new_commands
         else:
@@ -361,12 +365,12 @@ class InventoryStock(models.Model):
                 'counted_qty': 1.0,
                 'sequence': next_seq,
             })]
-            
+
             # Tambahkan semua existing lines dengan command (4, id)
             for line in self.inventory_counting_ids:
                 if line.id:
                     new_commands.append((4, line.id, 0))
-            
+
             self.inventory_counting_ids = new_commands
 
         # Reset input
@@ -388,7 +392,7 @@ class InventoryStock(models.Model):
                 # Pastikan tidak mengupdate create_date jika hanya state yang berubah
                 if 'state' not in vals or len(vals) > 1:
                     vals['create_date'] = fields.Datetime.now()
-        
+
         return super(InventoryStock, self).write(vals)
 
     @api.model
@@ -413,26 +417,26 @@ class InventoryStock(models.Model):
 
         # Create `doc_num` dengan sequence-generated number
         vals['doc_num'] = f"{INC}/{date_str}/{time_str}/{doc_num_seq}"
-        
+
         # Set create_date
         vals['create_date'] = fields.Datetime.now()
 
         # Memanggil super untuk membuat record dan mengisi detail lainnya
         record = super(InventoryStock, self).create(vals)
         return record
-    
+
     @api.onchange('warehouse_id')
     def _onchange_warehouse_id(self):
         """Isi otomatis location_id berdasarkan warehouse_id dan parent location."""
         if self.warehouse_id:
             # Ambil root lokasi dari warehouse
             root_location = self.warehouse_id.view_location_id
-            
+
             if root_location:
                 # Cari semua lokasi dengan parent = root_location.id
                 child_locations = self.env['stock.location'].search([
                     ('location_id', '=', root_location.id),
-                    ('name', '=', "Stock")
+                    ('name', '=', "Stock"),
                 ])
                 self.location_id = child_locations
             else:
@@ -506,7 +510,7 @@ class InventoryStock(models.Model):
         for record in self:
             if record.state != 'counted':
                 raise ValidationError("Hanya inventory dengan status 'Counted' yang bisa di-closed.")
-            
+
             record.state = 'closed'
             for line in record.inventory_counting_ids:
                 line.state = 'closed'
@@ -541,7 +545,7 @@ class InventoryCounting(models.Model):
     @api.onchange('product_id')
     def _onchange_product_id(self):
         """
-        When product_id is filled, automatically set location_id 
+        When product_id is filled, automatically set location_id
         from the parent inventory.stock record
         """
         if self.product_id and self.inventory_counting_id:

@@ -17,7 +17,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                     self.target_client.uid, self.target_client.password,
                     'loyalty.program', 'search_read',
                     [[['vit_trxid', 'in', discount_names], ['active', '=', True]]],
-                    {'fields': ['id', 'vit_trxid']}
+                    {'fields': ['id', 'vit_trxid']},
                 )
                 existing_discount_dict = {record['vit_trxid']: record['id'] for record in existing_discount_loyalty}
 
@@ -41,7 +41,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                     self.source_client.uid, self.source_client.password,
                     'product.product', 'search_read',
                     [[['id', 'in', reward_product_id]]],
-                    {'fields': ['id', 'product_tmpl_id']}
+                    {'fields': ['id', 'product_tmpl_id']},
                 )
 
                 products_source_reward = self.source_client.call_odoo(
@@ -49,7 +49,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                     self.source_client.uid, self.source_client.password,
                     'product.product', 'search_read',
                     [[['id', 'in', product_ids_reward]]],
-                    {'fields': ['id', 'product_tmpl_id']}
+                    {'fields': ['id', 'product_tmpl_id']},
                 )
 
                 products_source_rule = self.source_client.call_odoo(
@@ -57,7 +57,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                     self.source_client.uid, self.source_client.password,
                     'product.product', 'search_read',
                     [[['id', 'in', product_ids_rule]]],
-                    {'fields': ['id', 'product_tmpl_id']}
+                    {'fields': ['id', 'product_tmpl_id']},
                 )
 
                 categories_source_reward = category_ids_reward  # use raw IDs
@@ -78,7 +78,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                         self.target_client.uid, self.target_client.password,
                         model, 'search_read',
                         [[['id_mc', 'in', ids]]],
-                        {'fields': ['id', 'id_mc']}
+                        {'fields': ['id', 'id_mc']},
                     )
 
                 # Map using product_tmpl_id for product.product -> product.template
@@ -114,6 +114,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                 currency_dict = {item['id_mc']: item['id'] for item in currencies_target}
                 pricelist_dict = {item['id_mc']: item['id'] for item in pricelists_target}
                 pos_config_dict = {item['id_mc']: item['id'] for item in pos_configs_target}
+
                 def process_create_discount(record):
                     if record['vit_trxid'] in existing_discount_dict:
                         return
@@ -135,7 +136,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                             else:
                                 reward_product_default_code = next(
                                     (product['default_code'] for product in reward_product_id_source if product['id'] == reward_product_id_field),
-                                    None
+                                    None,
                                 )
 
                             # Ambil ID dari target database berdasarkan default_code
@@ -171,7 +172,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                             'reward_product_id': reward_product_id_id,
                             'discount_product_category_id': reward_target_category_id,
                             'discount_product_tag_id': reward_target_product_tag_id,
-                            'vit_trxid': record.get('name')
+                            'vit_trxid': record.get('name'),
                         }
                         discount_loyalty_line_ids.append((0, 0, discount_line_data))
 
@@ -197,7 +198,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                                 rule_source_product_tag_name = next((tag['name'] for tag in product_tag_source_rule if tag['id'] == rule_source_product_tag_id), None)
 
                             rule_target_product_tag_id = product_tag_dict_rule.get(rule_source_product_tag_name)
-                            
+
                         # tag_name = next((tag['name'] for tag in tags_source if tag['id'] == rule.get('product_tag_id')), None)
                         # tag_id = tag_dict.get(tag_name)
 
@@ -257,7 +258,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                             'object', 'execute_kw', self.target_client.db,
                             self.target_client.uid, self.target_client.password,
                             'loyalty.program', 'create',
-                            [discount_data]
+                            [discount_data],
                         )
                         index_store_ids = record.get('index_store', [])
                         # Set the index_store field with setting.config IDs
@@ -266,7 +267,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                             self.source_client.uid, self.source_client.password,
                             'setting.config', 'search_read',
                             [[['vit_config_server', '=', 'ss'], ['vit_linked_server', '=', True]]],
-                            {'fields': ['id']}
+                            {'fields': ['id']},
                         )
                         setting_config_ids = [config['id'] for config in setting_config_ids]
                         self.source_client.call_odoo(
@@ -276,7 +277,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                             [[record['id']], {'vit_trxid': record['name'],
                                             'index_store': [(6, 0, setting_config_ids)],
                                             'reward_ids': [(1, line['id'], {'vit_trxid': record['name']}) for line in current_reward_lines],
-                                            'rule_ids': [(1, rule['id'], {'vit_trxid': record['name']}) for rule in current_rule_lines],}]
+                                            'rule_ids': [(1, rule['id'], {'vit_trxid': record['name']}) for rule in current_rule_lines], }],
                         )
                         print(f"Field is_integrated set to True for loyalty program ID {record['id']}.")
 
@@ -305,7 +306,7 @@ def transfer_discount_loyalty(self, model_name, fields, description, date_from, 
                     except Exception as e:
                         message_exception = f"Terjadi kesalahan saat membuat discount baru: {e}"
                         self.set_log_ss.create_log_note_failed(record, 'Discount/Loyalty', message_exception, write_date)
-                
+
                 batch_size = 100
                 for i in range(0, len(discount_loyalty), batch_size):
                     batch = discount_loyalty[i:i + batch_size]

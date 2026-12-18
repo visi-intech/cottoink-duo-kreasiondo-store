@@ -1,7 +1,9 @@
-# -*- coding: utf-8 -*-
-from odoo import fields, models, api
 from datetime import datetime
+
 from pytz import timezone
+
+from odoo import api, fields, models
+
 
 class TransferRequest(models.Model):
     _name = 'transfer.request'
@@ -73,13 +75,13 @@ class TransferRequest(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'form',
             'res_id': picking.id,
-            'context': {'create': False}
+            'context': {'create': False},
         }
 
     def action_view_ts_out(self):
         """Menampilkan daftar TS Out yang terkait"""
         self.ensure_one()
-        
+
         scheduled_date = fields.Datetime.to_string(self.request_date)
         domain = [
             ('partner_id', '=', self.partner_id.id),
@@ -94,7 +96,7 @@ class TransferRequest(models.Model):
             'res_model': 'stock.picking',
             'view_mode': 'tree,form',
             'domain': domain,
-            'context': {'create': False}
+            'context': {'create': False},
         }
 
     @api.depends('request_date', 'partner_id')
@@ -138,11 +140,12 @@ class TransferRequest(models.Model):
         record = super(TransferRequest, self).create(vals)
         return record
 
+
 class TransferRequestLine(models.Model):
     _name = 'transfer.request.line'
     _description = 'Transfer Request Line'
     _inherit = ['mail.thread', 'mail.activity.mixin']
-    
+
     transfer_request_id = fields.Many2one('transfer.request', string='Transfer Request', required=True, ondelete='cascade')
     product_id = fields.Many2one('product.product', string='Product', required=True)
     description = fields.Char(string='Description', required=True, tracking=True)
@@ -157,5 +160,5 @@ class TransferRequestLine(models.Model):
     def _onchange_product_id(self):
         """Mengisi description dan uom_id berdasarkan product_id yang dipilih."""
         if self.product_id:
-            self.description = self.product_id.name 
-            self.uom_id = self.product_id.uom_id.id  
+            self.description = self.product_id.name
+            self.uom_id = self.product_id.uom_id.id

@@ -1,11 +1,11 @@
-import os
+from datetime import datetime, timedelta
+
 from config import Config
-from odoo_client import OdooClient
-from data_transaksi import DataTransaksi
 from data_integrator import DataIntegrator
+from data_transaksi import DataTransaksi
 from data_transaksiMCtoSS import DataTransaksiMCtoSS
 from decouple import config as get_config
-from datetime import datetime, timedelta
+from odoo_client import OdooClient
 
 
 def main():
@@ -56,17 +56,17 @@ def main():
         # integrator_master.transfer_data('uom.category', ['name', 'is_pos_groupable'], 'Master UoM Group')
         # integrator_master.transfer_data('uom.uom', ['category_id', 'uom_type', 'name', 'factor', 'rounding', 'active'], 'Master UoM')
         # integrator_master.transfer_data('pos.category', ['name', 'parent_id', 'sequence'], 'Master POS Category')
-        # integrator_master.transfer_data('product.template', ['name', 'sale_ok', 'purchase_ok', 'detailed_type', 'invoice_policy', 'uom_id', 'uom_po_id', 'list_price', 'standard_price', 'categ_id', 'default_code', 'pos_categ_ids', 'available_in_pos', 'taxes_id', 'active', 'create_date', 'write_date', 'image_1920', 'barcode', 'vit_sub_div', 'vit_item_kel', 'vit_item_type', 'brand'], 'Master Item', date_from, date_to) # , 'multi_barcode_ids' 
+        # integrator_master.transfer_data('product.template', ['name', 'sale_ok', 'purchase_ok', 'detailed_type', 'invoice_policy', 'uom_id', 'uom_po_id', 'list_price', 'standard_price', 'categ_id', 'default_code', 'pos_categ_ids', 'available_in_pos', 'taxes_id', 'active', 'create_date', 'write_date', 'image_1920', 'barcode', 'vit_sub_div', 'vit_item_kel', 'vit_item_type', 'brand'], 'Master Item', date_from, date_to) # , 'multi_barcode_ids'
         # integrator_master.transfer_data('stock.location', ['complete_name', 'name', 'location_id', 'usage', 'scrap_location', 'return_location', 'replenish_location', 'last_inventory_date', 'next_inventory_date'], 'Master Location') # , 'company_id' belum ada master res.company
         # integrator_master.transfer_data('product.pricelist', ['name', 'currency_id', 'item_ids'], 'Master Pricelist')
         # tidak pakai integrator_master.transfer_data('res.users', ['name', 'login', 'partner_id'], 'Users')
         # tidak pakai integrator_master.transfer_data('hr.employee', ['name', 'mobile_phone', 'work_phone', 'work_email', 'user_id'], 'Sales Employee')
-        
+
         # Master Store Server to MC
         # integrator_master.transfer_data_mc('res.partner.title', ['name', 'shortcut'], 'Master Customer Title')
         # integrator_master.transfer_data_mc('res.partner', ['name', 'street', 'street2', 'phone', 'mobile', 'email', 'website','title','customer_rank', 'supplier_rank', 'customer_code'], 'Master Customer', date_from, date_to)
         # integrator_master.transfer_data_mc('hr.employee', ['name', 'mobile_phone', 'work_phone', 'work_email'], 'Sales Employee')
-        
+
         # integrator_transaksi.transfer_TSOUT_NEW('stock.picking', ['name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'target_location', 'move_ids_without_package'], 'Transaksi TS Out')
         # integrator_transaksiMCtoSS.ts_in_from_mc('stock.picking', ['name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'origin', 'vit_trxid', 'target_location', 'move_ids_without_package'], 'Transaksi TS In')
         # integrator_transaksi.validate_tsin_tsout('stock.picking', ['name', 'partner_id', 'location_id', 'picking_type_id', 'location_dest_id', 'scheduled_date', 'date_done', 'vit_trxid', 'move_ids_without_package'], 'Transaksi PoS Order Inventory')
@@ -94,7 +94,7 @@ def main():
         # integrator_transaksi.update_invoice_mc('pos.order', ['id', 'name'], 'Master Session PoS Order Payment Method')
         # integrator_transaksi.transfer_pos_order_invoice_ss_to_mc('pos.order', ['id', 'name', 'date_order', 'session_id', 'user_id', 'partner_id', 'pos_reference', 'vit_trxid', 'tracking_number', 'pricelist_id', 'employee_id', 'margin', 'amount_tax', 'amount_total', 'amount_paid', 'amount_return', 'state', 'lines', 'payment_ids'], 'Transaksi PoS Order Invoice', date_from, date_to)
         # integrator_transaksi.transfer_pos_order_invoice('pos.order', ['id', 'name', 'date_order', 'session_id', 'user_id', 'partner_id', 'pos_reference', 'vit_trxid', 'tracking_number', 'pricelist_id', 'employee_id', 'margin', 'amount_tax', 'amount_total', 'amount_paid', 'amount_return', 'state', 'lines', 'payment_ids'], 'Transaksi PoS Order Invoice')
-        integrator_transaksi.transfer_warehouse_master('stock.warehouse', ['name','lot_stock_id', 'location_transit', 'company_id'], 'Insert Warehouse')
+        integrator_transaksi.transfer_warehouse_master('stock.warehouse', ['name', 'lot_stock_id', 'location_transit', 'company_id'], 'Insert Warehouse')
         # integrator_transaksi.transfer_inventory_stock('inventory.stock', ['id', 'doc_num', 'warehouse_id', 'location_id', 'company_id', 'create_date', 'from_date', 'to_date', 'inventory_date', 'state'], 'Transaksi Inventory Counting', date_from, date_to)
         # integrator_transaksi.debug_taxes('account.tax', ['name', 'id'], 'Taxes Invoice')
         # integrator_transaksi.update_integrated('pos.session', ['is_integrated'], "Session Updated")
@@ -141,6 +141,7 @@ def main():
         # integrator_transaksiMCtoSS.update_integrated_MCtoSS('pos.session', ['is_integrated'], "Session Updated")
         # integrator_transaksiMCtoSS.update_session_status_MCtoSS('pos.session', ['name', 'id','state'], "Session Updated")
         # integrator_transaksiMCtoSS.purchase_order_from_mc('purchase.order', ['name', 'partner_id', 'partner_ref', 'currency_id', 'date_approve', 'date_planned', 'picking_type_id', 'vit_trxid'], 'Transaksi Purchase Order')
+
 
 if __name__ == '__main__':
     main()

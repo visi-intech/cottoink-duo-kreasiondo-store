@@ -1,7 +1,9 @@
-from odoo import models, fields, api
-from datetime import datetime, timedelta
+from datetime import datetime
+
 from pytz import timezone
-from odoo.exceptions import ValidationError
+
+from odoo import api, fields, models
+
 
 class PosCashierLog(models.Model):
     _name = 'pos.cashier.log'
@@ -12,7 +14,7 @@ class PosCashierLog(models.Model):
     session_id = fields.Many2one('pos.session', string='POS Session', required=True)
     state = fields.Selection([
         ('opened', 'Opened'),
-        ('closed', 'Closed')
+        ('closed', 'Closed'),
     ], string='Status', default='opened', required=True)
 
     # def unlink(self):

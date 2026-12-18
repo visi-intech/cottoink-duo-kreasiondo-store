@@ -1,7 +1,8 @@
 # Create a new file: models/inventory_barcode_wizard.py
 
-from odoo import models, fields, api
-from odoo.exceptions import UserError, ValidationError
+from odoo import api, fields, models
+from odoo.exceptions import ValidationError
+
 
 class InventoryBarcodeWizard(models.TransientModel):
     _name = "inventory.barcode.wizard"
@@ -11,7 +12,7 @@ class InventoryBarcodeWizard(models.TransientModel):
     barcode_input = fields.Char(string="Barcode", help="Scan barcode here to add product")
     product_ids = fields.Many2many('product.product', string="Scanned Products", readonly=True)
     location_id = fields.Many2one('stock.location', string="Location", related="inventory_stock_id.location_id")
-    
+
     @api.onchange('barcode_input')
     def _onchange_barcode_input(self):
         """Auto-create inventory.counting record based on scanned barcode with config slicing."""
@@ -30,7 +31,7 @@ class InventoryBarcodeWizard(models.TransientModel):
 
         # Cari produk berdasarkan barcode penuh terlebih dahulu
         product = self.env['product.product'].search([
-            ('barcode', '=', search_barcode)
+            ('barcode', '=', search_barcode),
         ], limit=1)
 
         # Jika tidak ditemukan produk dan ada konfigurasi panjang_barcode,
@@ -38,11 +39,11 @@ class InventoryBarcodeWizard(models.TransientModel):
         if not product and barcode_config.panjang_barcode:
             # Potong barcode satu karakter lebih sedikit dari yang dikonfigurasi (panjang_barcode - 1)
             search_barcode = barcode_value[:barcode_config.panjang_barcode - 1]
-            
+
             # Cari produk dengan barcode yang sudah dipotong
             product = self.env['product.product'].search([
                 ('barcode', '=', search_barcode),
-                ('to_weight', '=', True)  # Hanya untuk produk to_weight=True
+                ('to_weight', '=', True),  # Hanya untuk produk to_weight=True
             ], limit=1)
 
         if not product:
@@ -54,13 +55,13 @@ class InventoryBarcodeWizard(models.TransientModel):
 
         # Create inventory counting line in the parent inventory stock record
         inventory_stock = self.inventory_stock_id
-        
+
         # Check if line with same product already exists
         existing_line = self.env['inventory.counting'].search([
             ('inventory_stock_id', '=', inventory_stock.id),
-            ('product_id', '=', product.id)
+            ('product_id', '=', product.id),
         ], limit=1)
-        
+
         if not existing_line:
             self.env['inventory.counting'].create({
                 'inventory_stock_id': inventory_stock.id,
@@ -73,9 +74,9 @@ class InventoryBarcodeWizard(models.TransientModel):
 
         # Reset input
         self.barcode_input = ''
-    
+
     def action_done(self):
         """Close the wizard and return to inventory stock view"""
         return {
-            'type': 'ir.actions.act_window_close'
+            'type': 'ir.actions.act_window_close',
         }

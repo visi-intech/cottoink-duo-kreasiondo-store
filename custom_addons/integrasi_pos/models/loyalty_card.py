@@ -1,9 +1,9 @@
-from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
 import logging
 
+from odoo import _, api, fields, models
+
 _logger = logging.getLogger(__name__)
-  
+
 
 class LoyaltyCard(models.Model):
     _inherit = 'loyalty.card'
@@ -23,10 +23,10 @@ class LoyaltyCard(models.Model):
             self.env['loyalty.history'].create({
                 'card_id': card.id,
                 'points_before': 0,
-                'points_after': card.points
+                'points_after': card.points,
             })
         return res
-    
+
     def write(self, vals):
         # Tangani is_integrated
         if vals:
@@ -52,7 +52,7 @@ class LoyaltyCard(models.Model):
                         'points_after': new,
                     })
         return res
-    
+
     @api.model
     def get_available_points(self, partner_id):
         """
@@ -62,15 +62,15 @@ class LoyaltyCard(models.Model):
             # Cari loyalty card untuk partner ini
             loyalty_card = self.search([
                 ('partner_id', '=', partner_id),
-                ('program_id.active', '=', True)
+                ('program_id.active', '=', True),
             ], limit=1, order='points desc')
-            
+
             if loyalty_card:
                 return loyalty_card.points
             return 0
         except Exception as e:
             return 0
-        
+
     def redeem_points_immediately(self, points, description=""):
         """
         Deduct points immediately from loyalty card - USING log.note
@@ -79,19 +79,19 @@ class LoyaltyCard(models.Model):
             if len(self) != 1:
                 return {
                     'success': False,
-                    'error': _('Invalid loyalty card')
+                    'error': _('Invalid loyalty card'),
                 }
-            
+
             if self.points < points:
                 return {
                     'success': False,
-                    'error': _('Insufficient points. Available: %s, Requested: %s') % (self.points, points)
+                    'error': _('Insufficient points. Available: %s, Requested: %s') % (self.points, points),
                 }
-            
+
             # Update points langsung
             new_balance = self.points - points
             self.write({'points': new_balance})
-            
+
             # ✅ FIX: Gunakan model log.note yang sudah ada
             try:
                 self.env['log.note'].create({
@@ -108,13 +108,13 @@ class LoyaltyCard(models.Model):
                 _logger.info(f"Loyalty points redeemed: Card {self.id}, Points: -{points}, New Balance: {new_balance}")
             except Exception as log_error:
                 _logger.warning(f"Log note creation failed but continuing: {log_error}")
-            
+
             return {
                 'success': True,
                 'new_balance': new_balance,
-                'message': _('Points deducted successfully')
+                'message': _('Points deducted successfully'),
             }
-            
+
         except Exception as e:
             # Log error ke log.note
             try:
@@ -131,11 +131,11 @@ class LoyaltyCard(models.Model):
                 })
             except:
                 pass
-                
+
             _logger.error(f"Error redeeming loyalty points: {str(e)}")
             return {
                 'success': False,
-                'error': str(e)
+                'error': str(e),
             }
 
     def add_points_immediately(self, points, description=""):
@@ -146,12 +146,12 @@ class LoyaltyCard(models.Model):
             if len(self) != 1:
                 return {
                     'success': False,
-                    'error': _('Invalid loyalty card')
+                    'error': _('Invalid loyalty card'),
                 }
-                
+
             new_balance = self.points + points
             self.write({'points': new_balance})
-            
+
             # ✅ FIX: Gunakan model log.note untuk rollback logging
             try:
                 self.env['log.note'].create({
@@ -168,13 +168,13 @@ class LoyaltyCard(models.Model):
                 _logger.info(f"Loyalty points rollback: Card {self.id}, Points: +{points}, New Balance: {new_balance}")
             except Exception as log_error:
                 _logger.warning(f"Log note creation failed but continuing: {log_error}")
-            
+
             return {
                 'success': True,
                 'new_balance': new_balance,
-                'message': _('Points added successfully')
+                'message': _('Points added successfully'),
             }
-            
+
         except Exception as e:
             # Log error ke log.note
             try:
@@ -191,9 +191,9 @@ class LoyaltyCard(models.Model):
                 })
             except:
                 pass
-                
+
             _logger.error(f"Error rolling back loyalty points: {str(e)}")
             return {
                 'success': False,
-                'error': str(e)
+                'error': str(e),
             }

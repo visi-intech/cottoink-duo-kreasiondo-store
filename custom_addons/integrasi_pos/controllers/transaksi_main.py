@@ -1,8 +1,7 @@
-import os
 from config import Config
-from odoo_client import OdooClient
 from data_transaksi import DataIntegrator
 from decouple import config as get_config
+from odoo_client import OdooClient
 
 
 def main():
@@ -27,10 +26,10 @@ def main():
 
         integrator = DataIntegrator(odoo_ss_client, odoo_mc_client)
 
-    
         # Transaksi Store Server to Master Console
         integrator.transfer_transaksi('account.move', ['name', 'partner_id', 'invoice_date', 'payment_reference', 'invoice_date_due', 'journal_id', 'state', 'move_type', 'invoice_line_ids'], 'Transaksi Invoice')
         # integrator.transfer_transaksi('account.move.line', ['product_id', 'name', 'quantity', 'product_uom_id'],  )
+
 
 if __name__ == '__main__':
     main()

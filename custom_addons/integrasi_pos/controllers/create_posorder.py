@@ -1,6 +1,5 @@
-import json
-import xmlrpc.client
 import random
+
 import requests
 
 # Odoo Server information
@@ -16,9 +15,9 @@ response = requests.post(f'{url}/jsonrpc', json={
     "params": {
         "db": db,
         "login": username,
-        "password": password
+        "password": password,
     },
-    "id": 1
+    "id": 1,
 })
 
 uid = response.json()['result']['uid']
@@ -33,11 +32,11 @@ response = requests.post(f'{url}/jsonrpc', json={
         "method": "search",
         "args": [[("state", "=", "opened")]],
         "kwargs": {
-            "limit": 1
+            "limit": 1,
         },
-        "context": {"uid": uid, "session_id": session_id}
+        "context": {"uid": uid, "session_id": session_id},
     },
-    "id": 2
+    "id": 2,
 })
 pos_session = response.json()['result']
 if not pos_session:
@@ -52,9 +51,9 @@ response = requests.post(f'{url}/jsonrpc', json={
         "model": "product.product",
         "method": "search_read",
         "args": [[("default_code", "in", product_codes)], ["id", "name", "list_price", "taxes_id"]],
-        "context": {"uid": uid, "session_id": session_id}
+        "context": {"uid": uid, "session_id": session_id},
     },
-    "id": 3
+    "id": 3,
 })
 products = response.json()['result']
 if not products:
@@ -69,7 +68,7 @@ for i in range(50):
 
     for product in products:
         qty = random.randint(1, 500)
-        
+
         # Compute taxes
         response = requests.post(f'{url}/jsonrpc', json={
             "jsonrpc": "2.0",
@@ -78,9 +77,9 @@ for i in range(50):
                 "model": "account.tax",
                 "method": "compute_all",
                 "args": [product['list_price'], qty, product['id']],
-                "context": {"uid": uid, "session_id": session_id}
+                "context": {"uid": uid, "session_id": session_id},
             },
-            "id": 4
+            "id": 4,
         })
         taxes = response.json()['result']
         line_tax = sum(t['amount'] for t in taxes['taxes'])
@@ -112,14 +111,14 @@ for i in range(50):
             "method": "search_read",
             "args": [[], ["id"]],
             "context": {"uid": uid, "session_id": session_id},
-            "limit": 1
+            "limit": 1,
         },
-        "id": 5
+        "id": 5,
     })
     payment_method = response.json()['result']
     if not payment_method:
         raise Exception('No payment method found.')
-    
+
     payment_line = (0, 0, {
         'payment_method_id': payment_method[0]['id'],
         'amount': total_amount,
@@ -128,7 +127,7 @@ for i in range(50):
     # Create POS order
     pos_order_data = {
         'session_id': pos_session[0],
-        'name': f"POS-{i+1:05d}",
+        'name': f"POS-{i + 1:05d}",
         'partner_id': False,
         'lines': order_lines,
         'partner_id': 7,
@@ -147,9 +146,9 @@ for i in range(50):
             "model": "pos.order",
             "method": "create",
             "args": [pos_order_data],
-            "context": {"uid": uid, "session_id": session_id}
+            "context": {"uid": uid, "session_id": session_id},
         },
-        "id": 6
+        "id": 6,
     })
     pos_order = response.json()['result']
     pos_orders.append(pos_order)
@@ -162,9 +161,9 @@ for i in range(50):
             "model": "pos.order",
             "method": "action_pos_order_invoice",
             "args": [pos_order],
-            "context": {"uid": uid, "session_id": session_id}
+            "context": {"uid": uid, "session_id": session_id},
         },
-        "id": 7
+        "id": 7,
     })
 
 print("POS Orders created:", pos_orders)

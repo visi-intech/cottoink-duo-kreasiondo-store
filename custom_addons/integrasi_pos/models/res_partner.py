@@ -1,8 +1,7 @@
-from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
-  
+from odoo import api, fields, models
 
-class ResPartner(models.Model): 
+
+class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     customer_code = fields.Char(string='Customer Code', tracking=True)
@@ -25,7 +24,7 @@ class ResPartner(models.Model):
     def create(self, vals):
         # if not vals.get('phone'):
         #     raise ValidationError(_("Field 'Phone' is required. Please fill in the phone number."))
-        
+
         if not vals.get('customer_code'):
             name = vals.get('name')
             mobile = vals.get('mobile')
@@ -56,7 +55,7 @@ class ResPartner(models.Model):
                 vals['property_product_pricelist'] = customer_group.vit_pricelist_id.id
 
         return super(ResPartner, self).create(vals)
-    
+
     def write(self, vals):
         # if 'phone' in vals and not vals['phone']:
         #     raise ValidationError(_("Field 'Phone' is required. Please fill in the phone number."))
@@ -65,28 +64,28 @@ class ResPartner(models.Model):
         # for partner in self:
         #     if not partner.phone and 'phone' not in vals:
         #         raise ValidationError(_("Field 'Phone' is required. Please fill in the phone number."))
-        
+
         # Auto fill pricelist when customer group is updated via write
         if 'vit_customer_group' in vals and vals['vit_customer_group']:
             customer_group = self.env['customer.group'].browse(vals['vit_customer_group'])
             if customer_group and customer_group.vit_pricelist_id:
                 vals['property_product_pricelist'] = customer_group.vit_pricelist_id.id
-        
+
         # Log perubahan phone dan category_id ke chatter
         for partner in self:
             changes = []
-            
+
             # Track phone changes
             if 'phone' in vals:
                 old_phone = partner.phone or 'Not Set'
                 new_phone = vals['phone'] or 'Not Set'
                 if old_phone != new_phone:
                     changes.append(f"Phone: {old_phone} → {new_phone}")
-            
+
             # Track category_id changes
             if 'category_id' in vals:
                 old_categories = ', '.join(partner.category_id.mapped('name')) if partner.category_id else 'Not Set'
-                
+
                 # Process new categories
                 new_category_ids = vals['category_id']
                 if new_category_ids:
@@ -100,10 +99,10 @@ class ResPartner(models.Model):
                     new_categories = ', '.join(category_records.mapped('name')) if category_records else 'Not Set'
                 else:
                     new_categories = 'Not Set'
-                
+
                 if old_categories != new_categories:
                     changes.append(f"Tags: {old_categories} → {new_categories}")
-            
+
             # Track customer group changes
             if 'vit_customer_group' in vals:
                 old_group = partner.vit_customer_group.vit_group_name if partner.vit_customer_group else 'Not Set'
@@ -113,10 +112,10 @@ class ResPartner(models.Model):
                     new_group = new_group_record.vit_group_name if new_group_record else 'Not Set'
                 else:
                     new_group = 'Not Set'
-                
+
                 if old_group != new_group:
                     changes.append(f"Customer Group: {old_group} → {new_group}")
-            
+
             # Track pricelist changes
             if 'property_product_pricelist' in vals:
                 old_pricelist = partner.property_product_pricelist.name if partner.property_product_pricelist else 'Not Set'
@@ -126,19 +125,19 @@ class ResPartner(models.Model):
                     new_pricelist = new_pricelist_record.name if new_pricelist_record else 'Not Set'
                 else:
                     new_pricelist = 'Not Set'
-                
+
                 if old_pricelist != new_pricelist:
                     changes.append(f"Pricelist: {old_pricelist} → {new_pricelist}")
-            
+
             # Post message to chatter if there are changes
             if changes:
                 message = '\n'.join(changes)
                 partner.message_post(body=message, subject="Partner Information Updated")
-            
+
         if 'id_mc' not in vals:
             if 'is_integrated' in vals and vals['is_integrated'] == False:
                 vals['is_integrated'] = False
             else:
                 vals['is_integrated'] = True
-        
+
         return super(ResPartner, self).write(vals)

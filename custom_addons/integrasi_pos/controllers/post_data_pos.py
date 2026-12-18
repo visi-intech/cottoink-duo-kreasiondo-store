@@ -1,8 +1,11 @@
-from odoo import http, fields, api, _
-from odoo.http import request
 import subprocess
 from datetime import datetime
+
 import pytz
+
+from odoo import _, fields, http
+from odoo.http import request
+
 
 class POSLoyaltyRPC(http.Controller):
     @http.route('/pos/loyalty/get_valid_programs', type='json', auth='user')
@@ -24,13 +27,13 @@ class POSLoyaltyRPC(http.Controller):
         weekday = now.strftime('%a').lower()[:3]
 
         # Jam sekarang sebagai float
-        current_hour = now.hour + now.minute/60.0
+        current_hour = now.hour + now.minute / 60.0
 
         LoyaltyProgram = request.env['loyalty.program'].sudo()
         LoyaltyReward = request.env['loyalty.reward'].sudo()
 
         # Cari program yang aktif dan memenuhi kondisi
-        programs = LoyaltyProgram.search([('active','=',True)])
+        programs = LoyaltyProgram.search([('active', '=', True)])
         valid = []
         for prog in programs:
             # cek partner membership
@@ -55,7 +58,7 @@ class POSLoyaltyRPC(http.Controller):
                     if not (current_hour >= st or current_hour <= et):
                         continue
             # jika lulus semua, ambil reward nya
-            rewards = LoyaltyReward.search([('program_id','=',prog.id)])
+            rewards = LoyaltyReward.search([('program_id', '=', prog.id)])
             # minimal fields
             valid.append({
                 'id': prog.id,
@@ -70,6 +73,7 @@ class POSLoyaltyRPC(http.Controller):
             })
 
         return {'programs': valid}
+
 
 class LogNoteController(http.Controller):
 
@@ -92,6 +96,7 @@ class LogNoteController(http.Controller):
             'vit_duration': '0s',
         })
         return {'status': 'ok'}
+
 
 class LoyaltyProgramController(http.Controller):
 
@@ -149,6 +154,7 @@ class LoyaltyProgramController(http.Controller):
 
         return result
 
+
 class PosController(http.Controller):
     @http.route('/pos/log_cashier', type='json', auth="user")
     def log_cashier(self, employee_id, session_id):
@@ -159,23 +165,23 @@ class PosController(http.Controller):
         closed_shift = EndShift.search([
             ('cashier_id', '=', employee_id),
             ('session_id', '=', session_id),
-            ('state', '=', 'closed')
+            ('state', '=', 'closed'),
         ])
 
         if closed_shift:
             return {
                 'success': False,
                 'error': 'cashier_shift_closed',
-                'message': 'Tidak dapat login. Shift untuk kasir ini sudah ditutup pada sesi ini.'
+                'message': 'Tidak dapat login. Shift untuk kasir ini sudah ditutup pada sesi ini.',
             }
 
         # Check if there's already a log
         existing_log = CashierLog.search([
             ('employee_id', '=', employee_id),
             ('session_id', '=', session_id),
-            ('state', '=', 'opened')
+            ('state', '=', 'opened'),
         ])
-        
+
         log_id = existing_log.id if existing_log else None
         if not existing_log:
             new_log = CashierLog.create({
@@ -214,6 +220,7 @@ class PosController(http.Controller):
             'is_new_log': not existing_log,
         }
 
+
 class InventoryFocusController(http.Controller):
 
     @http.route('/inventory/trigger_focus', type='json', auth='user')
@@ -223,16 +230,18 @@ class InventoryFocusController(http.Controller):
         """
         record_id = kw.get('record_id')
         return {'focus_barcode': True, 'record_id': record_id}
-    
+
+
 class LoyaltyScheduleController(http.Controller):
 
     @http.route('/pos/loyalty/schedules', type='json', auth='user')
     def get_loyalty_program_schedules(self):
         schedules = request.env['loyalty.program.schedule'].sudo().search_read(
-            [], ['program_id', 'days', 'time_start', 'time_end']
+            [], ['program_id', 'days', 'time_start', 'time_end'],
         )
         return schedules
-    
+
+
 class POSVirtualKeyboard(http.Controller):
 
     @http.route('/pos/open_virtual_keyboard', type='json', auth='user')
@@ -255,4 +264,3 @@ class POSVirtualKeyboard(http.Controller):
 #                 'to_weight': entry.to_weight,
 #             }
 #         return {}
-

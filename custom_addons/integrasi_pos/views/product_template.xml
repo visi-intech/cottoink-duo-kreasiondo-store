@@ -43,7 +43,7 @@
         <field name="uom_po_id" position="attributes">
           <attribute name="readonly">1</attribute>
         </field>
-        
+
         <!-- Hanya list_price dan product_tag_ids yang bisa diubah dan log ke chatter -->
         <field name="list_price" position="attributes">
           <attribute name="force_save">1</attribute>
@@ -97,7 +97,7 @@
                 </group>
             </page>
         </xpath>
-        
+
         <xpath expr="//page[@name='invoicing']" position="after">
             <page string="Barcodes">
                 <field name="multi_barcode_ids">

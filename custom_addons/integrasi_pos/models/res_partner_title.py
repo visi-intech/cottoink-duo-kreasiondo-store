@@ -1,6 +1,5 @@
-from odoo import models, fields, api, _
-from odoo.exceptions import ValidationError
-  
+from odoo import fields, models
+
 
 class ResPartnerTitle(models.Model):
     _inherit = 'res.partner.title'

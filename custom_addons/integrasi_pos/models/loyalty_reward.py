@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 from odoo import fields, models
 
 
@@ -9,7 +8,7 @@ class LoyaltyRewardInherit(models.Model):
     id_mc = fields.Char(string="ID MC", default=False)
     rule_id = fields.Many2one("loyalty.rule", string="Loyalty Rule")  # ✅ tambahkan ini
     vit_reward_trxid = fields.Char(string="Reward Transaction ID", default=False)
-    
+
     def create(self, vals_list):
         """Override create untuk auto-sync description dari vit_reward_trxid"""
         for vals in vals_list:
@@ -19,7 +18,7 @@ class LoyaltyRewardInherit(models.Model):
             # Atau jika vit_reward_trxid diisi, selalu sync ke description
             elif vals.get('vit_reward_trxid'):
                 vals['description'] = vals['vit_reward_trxid']
-        
+
         return super(LoyaltyRewardInherit, self).create(vals_list)
 
     def write(self, vals):
@@ -27,7 +26,7 @@ class LoyaltyRewardInherit(models.Model):
         # Jika vit_reward_trxid di-update, maka update description juga
         if 'vit_reward_trxid' in vals and vals.get('vit_reward_trxid'):
             vals['description'] = vals['vit_reward_trxid']
-        
+
         return super(LoyaltyRewardInherit, self).write(vals)
 
     def _export_for_loyalty_pos(self):

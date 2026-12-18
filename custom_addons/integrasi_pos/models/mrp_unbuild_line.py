@@ -1,7 +1,7 @@
-from odoo import fields, models, api, _
-from odoo.exceptions import UserError
-from odoo.exceptions import ValidationError
-from odoo.tools.float_utils import float_compare 
+from odoo import _, api, fields, models
+from odoo.exceptions import UserError, ValidationError
+from odoo.tools.float_utils import float_compare
+
 
 class MrpProductInherit(models.Model):
     _inherit = 'mrp.production'
@@ -17,7 +17,7 @@ class MrpProductInherit(models.Model):
             total_move_qty = sum(production.move_finished_ids.mapped('product_uom_qty'))
             if float_compare(total_move_qty, production.product_qty, precision_digits=2) != 0:
                 raise ValidationError(_(
-                    "Total finished move quantity (%s) must equal production quantity (%s)."
+                    "Total finished move quantity (%s) must equal production quantity (%s).",
                 ) % (total_move_qty, production.product_qty))
 
     def write(self, vals):
@@ -25,13 +25,13 @@ class MrpProductInherit(models.Model):
         if 'move_raw_ids' in vals and any(record.state == 'done' for record in self):
             # Analisis operasi yang dilakukan pada move_raw_ids
             move_operations = vals.get('move_raw_ids', [])
-            
+
             for operation in move_operations:
                 # (0, 0, values) - CREATE new line
                 # (2, id, 0) - DELETE existing line
                 if operation[0] in (0, 2):
                     raise UserError(_("Cannot add or delete raw material lines when manufacturing order is in Done state."))
-        
+
         return super(MrpProductInherit, self).write(vals)
 
     @api.model
@@ -39,10 +39,12 @@ class MrpProductInherit(models.Model):
         # Untuk memastikan consistency, tapi create biasanya tidak masalah
         return super(MrpProductInherit, self).create(vals)
 
+
 class MrpBoMInherit(models.Model):
     _inherit = 'mrp.bom'
 
     is_integrated = fields.Boolean(string="Integrated", default=False)
+
 
 class MrpUnbuild(models.Model):
     _inherit = 'mrp.unbuild'
@@ -59,20 +61,20 @@ class MrpUnbuild(models.Model):
             total = sum(unbuild.unbuild_line_ids.mapped('product_uom_qty'))
             if float_compare(total, unbuild.product_qty, precision_digits=2) != 0:
                 raise ValidationError(_(
-                    "Total component quantity (%s) must equal the unbuild quantity (%s)."
+                    "Total component quantity (%s) must equal the unbuild quantity (%s).",
                 ) % (total, unbuild.product_qty))
 
     def write(self, vals):
         # Cek jika ada perubahan pada unbuild_line_ids dan status sudah done
         if 'unbuild_line_ids' in vals and any(record.state == 'done' for record in self):
             line_operations = vals.get('unbuild_line_ids', [])
-            
+
             for operation in line_operations:
                 # (0, 0, values) - CREATE new line
                 # (2, id, 0) - DELETE existing line
                 if operation[0] in (0, 2):
                     raise UserError(_("Cannot add or delete unbuild lines when unbuild order is in Done state."))
-        
+
         return super(MrpUnbuild, self).write(vals)
 
     @api.onchange('bom_id')
@@ -84,7 +86,7 @@ class MrpUnbuild(models.Model):
 
         if self.bom_id.product_tmpl_id:
             product = self.env['product.product'].search([
-                ('product_tmpl_id', '=', self.bom_id.product_tmpl_id.id)
+                ('product_tmpl_id', '=', self.bom_id.product_tmpl_id.id),
             ], limit=1)
             if product:
                 self.product_id = product.id
@@ -151,6 +153,7 @@ class MrpUnbuild(models.Model):
         bom = self.env['mrp.bom'].search([('product_tmpl_id', '=', self.product_id.product_tmpl_id.id)], limit=1)
         if bom:
             self.bom_id = bom.id
+
 
 class MrpUnbuildLine(models.Model):
     _name = 'mrp.unbuild.line'

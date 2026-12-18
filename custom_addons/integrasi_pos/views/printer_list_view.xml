@@ -7,7 +7,7 @@
         <field name="arch" type="xml">
             <form string="Printer List">
                 <header>
-                    <button name="action_load_system_printers" string="Load System Printers" 
+                    <button name="action_load_system_printers" string="Load System Printers"
                             type="object" class="oe_highlight"/>
                 </header>
                 <sheet>

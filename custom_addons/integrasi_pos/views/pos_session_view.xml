@@ -51,7 +51,7 @@
         <field name="model">pos.session</field>
         <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
         <field name="arch" type="xml">
-            
+
             <!-- Make cash_register_balance_start editable in closing_control state -->
             <xpath expr="//field[@name='cash_register_balance_start']" position="attributes">
                 <attribute name="readonly">state not in ['closing_control', 'opened']</attribute>
@@ -76,7 +76,7 @@
         <field name="model">pos.session</field>
         <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
         <field name="arch" type="xml">
-            
+
             <xpath expr="//button[@name='show_cash_register']" position="after">
                 <button
                     name="action_recalculate_balance_start"

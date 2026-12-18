@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """Branding POSVIT: sisa teks "Odoo" yang berasal dari core.
 
 Teks core tidak diubah di database (supaya tidak hilang / bentrok saat core

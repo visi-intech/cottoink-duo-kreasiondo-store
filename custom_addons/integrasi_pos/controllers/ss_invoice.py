@@ -1,5 +1,4 @@
-from odoo import models, fields, api, SUPERUSER_ID
-from odoo.exceptions import UserError
+from odoo import fields, models
 
 
 class IntegrationInvoice(models.Model):
@@ -9,5 +8,5 @@ class IntegrationInvoice(models.Model):
 
     def invoice_integration(self):
         data_invoice = self.target_client.call_odoo('object', 'execute_kw', self.target_client.db, self.target_client.uid,
-                                                 self.target_client.password, 'account.move' , 'search_read', [[]],
+                                                 self.target_client.password, 'account.move', 'search_read', [[]],
                                                  {'fields': fields})

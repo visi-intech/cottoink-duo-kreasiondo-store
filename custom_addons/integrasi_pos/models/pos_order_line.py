@@ -1,13 +1,9 @@
-import requests
-from datetime import datetime, timedelta
-import pytz
-from odoo import models, fields, api, SUPERUSER_ID, _
-from odoo.exceptions import UserError
-import random
+from odoo import api, fields, models
+
 
 class POSOrderLineIntegration(models.Model):
     _inherit = 'pos.order.line'
-    
+
     user_id = fields.Many2one('hr.employee', string='Salesperson',
                               help="You can see salesperson here", ondelete='set null')
     vit_product_name = fields.Char(string='Product Name', related='product_id.name', readonly=True)
@@ -21,7 +17,7 @@ class POSOrderLineIntegration(models.Model):
             'salesperson': orderline.user_id.name if orderline.user_id else '',
         })
         return result
-    
+
     @api.model
     def create(self, vals):
         # Auto-assign sequence when creating new line
@@ -32,9 +28,10 @@ class POSOrderLineIntegration(models.Model):
                 vals['sequence'] = max_sequence + 10
         return super().create(vals)
 
+
 class POSOrder(models.Model):
     _inherit = 'pos.order'
-    
+
     def _get_line_sequence_number(self, line):
         """Get line sequence number for receipt display"""
         sorted_lines = self.lines.sorted('sequence')

@@ -8,8 +8,8 @@
         <field name="arch" type="xml">
             <!-- Tambahkan field doc_num setelah product_id -->
             <xpath expr="//field[@name='product_id']" position="after">
-                <field name="doc_num" 
-                       string="Inventory Counting" 
+                <field name="doc_num"
+                       string="Inventory Counting"
                        optional="show"
                        options="{'no_create': True}"/>
             </xpath>

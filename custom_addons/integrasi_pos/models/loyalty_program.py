@@ -1,6 +1,4 @@
-# -*- coding: utf-8 -*-
-from odoo import fields, models, api, _
-from datetime import datetime
+from odoo import api, fields, models
 
 
 class LoyaltyProgramInherit(models.Model):
@@ -30,10 +28,10 @@ class LoyaltyProgramInherit(models.Model):
     allowed_partner_ids = fields.Many2many(
         'res.partner.category',
         string="Allowed Members",
-        help="Only these members can access this loyalty program."
+        help="Only these members can access this loyalty program.",
     )
-    schedule_ids = fields.One2many('loyalty.program.schedule','program_id',string='Schedules')
-    member_ids = fields.One2many('loyalty.member','member_program_id',string='Members')
+    schedule_ids = fields.One2many('loyalty.program.schedule', 'program_id', string='Schedules')
+    member_ids = fields.One2many('loyalty.member', 'member_program_id', string='Members')
     vit_konversi_poin = fields.Float(string="Konversi untuk Penukaran Point 1 Point =")
 
     def _export_for_loyalty_pos(self):
@@ -46,12 +44,13 @@ class LoyaltyProgramInherit(models.Model):
             'reward_ids': self.reward_ids.ids,
         }
 
+
 class LoyaltyMember(models.Model):
     _name = 'loyalty.member'
     _description = 'Loyalty Member'
 
     member_program_id = fields.Many2one('loyalty.program', string='Loyalty Program', required=True, ondelete='cascade')
-    member_pos = fields.Many2one('res.partner.category',string="Member")
+    member_pos = fields.Many2one('res.partner.category', string="Member")
 
     def _export_for_loyalty_pos(self):
         return {
@@ -71,7 +70,7 @@ class LoyaltyMember(models.Model):
             {
                 'type': 'member',
                 'id': record.id,
-            }
+            },
         )
         return record
 
@@ -84,11 +83,11 @@ class LoyaltyMember(models.Model):
             {
                 'type': 'member',
                 'ids': self.ids,
-            }
+            },
         )
         return res
 
-    
+
 class LoyaltyProgramSchedule(models.Model):
     _name = 'loyalty.program.schedule'
     _description = 'Loyalty Program Schedule'
@@ -97,7 +96,7 @@ class LoyaltyProgramSchedule(models.Model):
 
     days = fields.Selection([
         ('monday', 'Monday'),
-        ('tuesday', 'Tuesday'), 
+        ('tuesday', 'Tuesday'),
         ('wednesday', 'Wednesday'),
         ('thursday', 'Thursday'),
         ('friday', 'Friday'),
@@ -128,7 +127,7 @@ class LoyaltyProgramSchedule(models.Model):
             {
                 'type': 'member',
                 'id': record.id,
-            }
+            },
         )
         return record
 
@@ -141,6 +140,6 @@ class LoyaltyProgramSchedule(models.Model):
             {
                 'type': 'member',
                 'ids': self.ids,
-            }
+            },
         )
         return res

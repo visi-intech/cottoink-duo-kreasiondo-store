@@ -1,9 +1,8 @@
-# -*- coding: utf-8 -*-
 {
     'name': "POS-VIT-LOYALTY",
     'version': '17.0.1.0.0',
-    'category': 'Point Of sale', 
-    'summary': """                              
+    'category': 'Point Of sale',
+    'summary': """
         Modul POS-VIT 2.0 LOYALTY""",
     'description': """
         POS-VIT 2.0 LOYALTY Store

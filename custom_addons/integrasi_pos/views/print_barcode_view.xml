@@ -33,10 +33,10 @@
                             <field name="barcode_pdf" invisible="1"/>
                             <field name="doc_type" widget="radio"/>
                         </group>
-                        
+
                         <!-- Add Products section -->
                         <notebook>
-                            
+
                             <!-- Printer Configuration Page -->
                             <page string="Printer Configuration" invisible="pilihan not in ('print')">
                                 <group>
@@ -48,7 +48,7 @@
                                     <field name="orientasi" widget="radio"/>
                                 </group>
                             </page>
-                            
+
                             <!-- Margin Configuration Page -->
                             <page string="Margin Configuration" invisible="pilihan not in ('margin')">
                                 <group>
@@ -60,7 +60,7 @@
                                     <field name="jumlah_baris"/>
                                 </group>
                             </page>
-                            
+
                             <!-- Barcode Settings Page -->
                             <page string="Barcode Settings" invisible="pilihan not in ('setting')">
                                 <group>
@@ -71,7 +71,7 @@
                                     <field name="jumlah_karakter"/>
                                 </group>
                             </page>
-                            
+
                             <!-- Font Configuration Page -->
                             <page string="Font Configuration" invisible="pilihan not in ('font')">
                                 <group>
@@ -153,7 +153,7 @@
             <field name="inherit_id" ref="product.product_template_form_view"/>
             <field name="arch" type="xml">
                 <div name="button_box" position="inside">
-                    <button class="oe_stat_button" name="%(action_print_product_barcode)d" 
+                    <button class="oe_stat_button" name="%(action_print_product_barcode)d"
                             type="action" icon="fa-barcode" string="Print Barcode"
                             context="{'default_active_ids': active_ids}">
                     </button>

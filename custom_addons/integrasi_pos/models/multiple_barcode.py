@@ -1,5 +1,5 @@
-from odoo import models, fields, api
-from odoo.exceptions import ValidationError
+from odoo import api, fields, models
+
 
 class MultipleBarcode(models.Model):
     _name = "multiple.barcode"
@@ -26,6 +26,7 @@ class MultipleBarcode(models.Model):
                 if tmpl.product_variant_ids and len(tmpl.product_variant_ids) == 1:
                     vals['product_id'] = tmpl.product_variant_ids.id
         return super(MultipleBarcode, self).write(vals)
+
 
 class ProductProduct(models.Model):
     _inherit = 'product.product'

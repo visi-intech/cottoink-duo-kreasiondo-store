@@ -27,7 +27,7 @@
         <field name="view_mode">tree</field>
     </record>
 
-    <!-- <menuitem 
+    <!-- <menuitem
         id="menu_inventory_counting"
         name="Inventory Counting"
         action="action_inventory_counting"
