@@ -4,6 +4,8 @@ from odoo import fields, models
 class MasterWarehouse(models.Model):
     _name = 'master.warehouse'
     _rec_name = 'warehouse_name'
+    # Dropdown gudang (mis. Destination Warehouse di TS Out) bisa dicari lewat nama maupun kode gudang
+    _rec_names_search = ['warehouse_name', 'warehouse_code']
 
     warehouse_name = fields.Char(string="Warehouse Name", tracking=True, readonly=True)
     warehouse_code = fields.Char(string="Warehouse Code", tracking=True, readonly=True)
