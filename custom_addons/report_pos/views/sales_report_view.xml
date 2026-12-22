@@ -10,6 +10,7 @@
                     <group string="Report Detail">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="vit_invoice_no"/>
                         <field name="vit_pos_order_ref"/>
                     </group>
@@ -32,6 +33,7 @@
                     <group string="Report Recap">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="vit_invoice_no"/>
                         <field name="vit_pos_order_ref"/>
                     </group>
@@ -54,6 +56,7 @@
                     <group string="Report Spending">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <!-- <field name="vit_invoice_no"/>
                         <field name="vit_pos_order_ref"/> -->
                     </group>
@@ -76,6 +79,7 @@
                     <group string="Report Hourly">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <!-- <field name="vit_invoice_no"/>
                         <field name="vit_pos_order_ref"/> -->
                     </group>
@@ -136,6 +140,7 @@
                     <group string="Report History Category">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="vit_invoice_no"/>
                         <field name="vit_pos_order_ref"/>
                     </group>
@@ -158,6 +163,7 @@
                     <group string="Report History Payment">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="vit_invoice_no"/>
                         <field name="vit_pos_order_ref"/>
                     </group>
@@ -180,6 +186,7 @@
                     <group string="Report History Contribution by Category">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
                 </sheet>
                 <footer>
@@ -200,6 +207,7 @@
                     <group string="Report History Contribution by Brand">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
                 </sheet>
                 <footer>
@@ -220,6 +228,7 @@
                     <group string="Report History Cashier Transaction">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="vit_invoice_no"/>
                         <field name="vit_pos_order_ref"/>
                     </group>
@@ -242,6 +251,7 @@
                     <group string="Report History Settlement End of Shift">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
                 </sheet>
                 <footer>
@@ -262,6 +272,7 @@
                     <group string="Report History Settlement End of Day">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                     </group>
                 </sheet>
                 <footer>
@@ -282,6 +293,7 @@
                     <group string="Report Stock Counting">
                         <field name="vit_date_from" style="width: 80px;"/>
                         <field name="vit_date_to" style="width: 80px;"/>
+                        <field name="vit_pos_config_ids" widget="many2many_tags" options="{'no_create': True}"/>
                         <field name="vit_counting_no"/>
                     </group>
                 </sheet>

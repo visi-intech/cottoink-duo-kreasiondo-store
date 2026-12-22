@@ -23,7 +23,7 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }
 
     def action_preview_report_recap(self):
@@ -40,7 +40,7 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }
 
     def action_preview_report_spending(self):
@@ -52,7 +52,7 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }
 
     def action_preview_report_hourly(self):
@@ -69,7 +69,7 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }
 
     def action_preview_report_hourly_payment(self):
@@ -81,7 +81,7 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }
 
     def action_preview_report_contribution_by_brand(self):
@@ -93,7 +93,7 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }
 
     def action_preview_report_contribution_by_category(self):
@@ -105,7 +105,7 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }
 
     def action_preview_report_settlement_end_of_shift(self):
@@ -117,5 +117,5 @@ class SalesReportDetailPreview(models.TransientModel):
         return {
             'type': 'ir.actions.act_url',
             'target': 'self',
-            'url': url,
+            'url': url + self._vit_store_url_param(),
         }

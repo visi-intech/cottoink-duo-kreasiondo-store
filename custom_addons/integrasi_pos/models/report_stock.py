@@ -26,6 +26,8 @@ class WizardGenerateStockLedger(models.TransientModel):
 class ReportStockAkhir(models.Model):
     _name = 'balance.stock'
     _description = 'Report Stock Akhir Real'
+    # List Stock Ledger: data terbaru paling atas
+    _order = 'date_stock desc, id desc'
 
     numbering = fields.Char(string="Nomor", tracking=True)
     date_stock = fields.Datetime(string='Date', tracking=True)

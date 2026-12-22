@@ -44,7 +44,7 @@ class SalesReportTable(models.TransientModel):
         orders = self.env['pos.order'].search([
             ('date_order', '>=', self.vit_date_from),
             ('date_order', '<=', self.vit_date_to),
-        ])
+        ] + self._vit_store_domain())
         if not orders:
             raise UserError("Tidak ada data POS di periode tersebut.")
 
