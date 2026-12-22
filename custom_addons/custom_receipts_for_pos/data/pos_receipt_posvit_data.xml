@@ -195,10 +195,12 @@
     <!-- Separator Line -->
     <div style="border-top:1px dashed black; margin: 0.6mm 0;"></div>
 
-    <!-- Summary: Total Items & Quantity -->
+    <!-- Summary: Total Items & Quantity (Pcs hanya produk inventory; isStorable dari integrasi_pos) -->
     <t t-set="calculatedTotalQty" t-value="0"/>
     <t t-if="props.orderlines" t-foreach="props.orderlines" t-as="qtyLine" t-key="'sumqty_' + qtyLine_index">
-        <t t-set="calculatedTotalQty" t-value="calculatedTotalQty + (qtyLine.qty * 1 || 0)"/>
+        <t t-if="qtyLine.isStorable">
+            <t t-set="calculatedTotalQty" t-value="calculatedTotalQty + (qtyLine.qty * 1 || 0)"/>
+        </t>
     </t>
     <div style="font-size:7pt; font-weight:700; line-height:1.3; margin-bottom: 0.6mm;">
         <div style="display: flex; justify-content: space-between; margin-bottom: 0.4mm;">

@@ -43,6 +43,23 @@ class ProductTemplate(models.Model):
     vit_quarter = fields.Char(related='vit_merchandise_category_id.vit_quarter', store=True)
     vit_collection = fields.Char(related='vit_merchandise_category_id.vit_collection', store=True)
 
+    # Daftar harga pricelist yang berlaku untuk produk ini (template atau variannya),
+    # domain sama dengan tombol "Extra Price" bawaan (pricelist_item_count).
+    vit_pricelist_item_ids = fields.Many2many(
+        'product.pricelist.item', string="Prices", compute='_compute_vit_pricelist_item_ids')
+
+    def _compute_vit_pricelist_item_ids(self):
+        PricelistItem = self.env['product.pricelist.item']
+        for template in self:
+            if not template.id:
+                template.vit_pricelist_item_ids = PricelistItem
+                continue
+            template.vit_pricelist_item_ids = PricelistItem.search([
+                '&',
+                '|', ('product_tmpl_id', '=', template.id), ('product_id', 'in', template.product_variant_ids.ids),
+                ('pricelist_id.active', '=', True),
+            ])
+
     def write(self, vals):
         # # Field-field yang readonly - tidak boleh diubah
         # readonly_fields = [

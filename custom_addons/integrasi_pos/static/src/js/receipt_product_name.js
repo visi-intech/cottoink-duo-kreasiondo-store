@@ -127,6 +127,10 @@ patch(Orderline.prototype, {
         
         // Update productName dengan format barcode + nama
         displayData.productName = this.get_full_product_name();
+
+        // Struk: total Pcs hanya menghitung produk inventory (storable),
+        // item non inventory (diskon, RTD, jasa, reward) tidak dihitung
+        displayData.isStorable = this.product?.type === 'product';
         
         // Update format harga unit tanpa desimal jika bilangan bulat
         displayData.unitPrice = this._formatCurrencyWithoutDecimals(this.get_unit_display_price());

@@ -71,7 +71,7 @@ class SalesReportDetail(models.TransientModel):
             'User', 'Kasir', 'Customer Code', 'Customer Name', 'Kode Currency', 'Kode Store', 'Nama Store',
             'Invoice No.', 'Order No.', 'Session', 'No Retur', 'No HP', 'Tanggal', 'Tanggal Jatuh Tempo',
             'Item Code', 'Nama Item', 'Category Name', 'Sub Category Name', 'Color Name', 'Satuan', 'Quantity',
-            'Harga', 'Disc', 'Taxes', 'Sub Total', 'Sub Total Nett',
+            'Harga', 'Disc', 'Taxes', 'Sub Total', 'Sub Total Nett', 'Customer Note',
         ]
 
         for col, title in enumerate(header):
@@ -81,6 +81,7 @@ class SalesReportDetail(models.TransientModel):
         for order in orders:
             local_date_order = fields.Datetime.context_timestamp(self, order.date_order)
             for order_line in order.lines:
+                worksheet.write(row, 26, order_line.customer_note or '')
                 worksheet.write(row, 0, order.user_id.name or '')
                 worksheet.write(row, 1, order.employee_id.name or '')
                 worksheet.write(row, 2, order.partner_id.customer_code or '')

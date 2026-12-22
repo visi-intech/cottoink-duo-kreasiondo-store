@@ -66,6 +66,9 @@
                               <tr>
                                 <td style="white-space: normal; word-wrap: break-word;">
                                   <t t-esc="line.product_id.display_name"/>
+                                  <div t-if="line.customer_note" class="text-muted small fst-italic">
+                                    Note: <t t-esc="line.customer_note"/>
+                                  </div>
                                 </td>
                                 <td class="text-end"><t t-esc="line.qty"/></td>
                                 <td class="text-end"><t t-esc="format_number(line.price_unit)"/></td>

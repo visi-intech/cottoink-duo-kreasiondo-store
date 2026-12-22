@@ -10,4 +10,40 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </template>
 
+    <!-- Preview generik: table = {title, subtitle, header, rows} -->
+    <template id="report_table_preview" name="Report POS Preview">
+        <t t-set="o_portal_fullwidth_alert">
+            <t t-call="report_pos.portal_back_in_edit_mode"/>
+        </t>
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="1"/>
+            <div class="o_portal_my_doc_table table-responsive">
+                <div class="o_portal_content table-responsive border-0 d-flex justify-content-center my-3">
+                    <div class="o_portal_html_view position-relative bg-white shadow overflow-hidden p-3">
+                        <h4 class="text-center"><b t-esc="res_company.name"/></h4>
+                        <h5 class="text-center" t-esc="table['title']"/>
+                        <p class="text-center" t-esc="table['subtitle']"/>
+                        <table class="table table-bordered table-sm">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>No</th>
+                                    <th t-foreach="table['header']" t-as="col" t-esc="col"/>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-if="not table['rows']">
+                                    <td t-att-colspan="len(table['header']) + 1" class="text-center">Tidak ada data.</td>
+                                </tr>
+                                <tr t-foreach="table['rows']" t-as="row">
+                                    <td t-esc="row_index + 1"/>
+                                    <td t-foreach="row" t-as="cell" t-esc="cell"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
 </odoo>

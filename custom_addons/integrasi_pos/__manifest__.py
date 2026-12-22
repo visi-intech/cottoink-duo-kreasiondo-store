@@ -23,6 +23,7 @@
         'views/pos_session_view.xml',
         'views/pos_order_view.xml',
         'reports/end_shift_report.xml',
+        'reports/report_saledetails_customer_note.xml',
         'views/master_warehouse_view.xml',
         'views/stock_move_line_view.xml',
         'views/pos_config_view.xml',

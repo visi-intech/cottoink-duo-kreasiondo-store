@@ -1,4 +1,7 @@
 import logging
+from datetime import timedelta
+
+import pytz
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError
@@ -39,7 +42,40 @@ class ReportSaleDetailsInherit(models.AbstractModel):
                         payment["final_count"] = (payment.get("final_count") or 0.0) + total_modal
                         payment["money_difference"] = (payment.get("money_counted") or 0.0) - payment["final_count"]
 
+        result['vit_customer_notes'] = self._vit_get_customer_notes(date_start, date_stop, config_ids, session_ids)
         return result
+
+    def _vit_get_customer_notes(self, date_start=False, date_stop=False, config_ids=False, session_ids=False):
+        """Customer Note per line PoS Order untuk section 'Customer Notes' di report Sales Details.
+        Filter order sama dengan get_sale_details bawaan (per session, atau per tanggal + POS)."""
+        domain = [('order_id.state', 'in', ['paid', 'invoiced', 'done']), ('customer_note', '!=', False)]
+        if session_ids:
+            domain.append(('order_id.session_id', 'in', session_ids))
+        else:
+            if date_start:
+                date_start = fields.Datetime.from_string(date_start)
+            else:
+                user_tz = pytz.timezone(self.env.context.get('tz') or self.env.user.tz or 'UTC')
+                today = user_tz.localize(fields.Datetime.from_string(fields.Date.context_today(self)))
+                date_start = today.astimezone(pytz.timezone('UTC')).replace(tzinfo=None)
+            if date_stop:
+                date_stop = fields.Datetime.from_string(date_stop)
+                if date_stop < date_start:
+                    date_stop = date_start + timedelta(days=1, seconds=-1)
+            else:
+                date_stop = date_start + timedelta(days=1, seconds=-1)
+            domain += [('order_id.date_order', '>=', fields.Datetime.to_string(date_start)),
+                       ('order_id.date_order', '<=', fields.Datetime.to_string(date_stop))]
+            if config_ids:
+                domain.append(('order_id.config_id', 'in', config_ids))
+
+        lines = self.env['pos.order.line'].search(domain, order='order_id, id')
+        return [{
+            'order': line.order_id.name or '',
+            'product': line.full_product_name or line.product_id.display_name or '',
+            'qty': line.qty,
+            'note': line.customer_note,
+        } for line in lines]
 
 
 class PosSession(models.Model):
@@ -341,6 +377,14 @@ class PosSession(models.Model):
 
     # def _pos_ui_pos_order_line(self, params):
     #     return self._get_pos_ui_pos_order_line(params)
+
+    def _loader_params_product_product(self):
+        # type dipakai struk: total Pcs hanya menghitung produk inventory (storable)
+        res = super()._loader_params_product_product()
+        fields_list = res['search_params'].setdefault('fields', [])
+        if 'type' not in fields_list:
+            fields_list.append('type')
+        return res
 
     def _loader_params_pos_payment_method(self):
         # is_card / is_voucher dipakai POS untuk memunculkan popup di layar payment

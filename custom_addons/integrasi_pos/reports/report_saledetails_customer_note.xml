@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Report Sales Details bawaan Odoo (Daily Sale / close session): tambah section Customer Notes.
+         Data dari report.point_of_sale.report_saledetails.get_sale_details (models/pos_session.py). -->
+    <template id="report_saledetails_customer_note" inherit_id="point_of_sale.report_saledetails">
+        <xpath expr="//div[@id='sales']" position="after">
+            <div t-if="vit_customer_notes" id="vit_customer_notes" style="break-inside: avoid;">
+                <h3>Customer Notes</h3>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Order</th>
+                            <th>Product</th>
+                            <th class="text-end">Qty</th>
+                            <th>Customer Note</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="vit_customer_notes" t-as="note_line">
+                            <td><span t-out="note_line['order']"/></td>
+                            <td><span t-out="note_line['product']"/></td>
+                            <td class="text-end"><span t-out="note_line['qty']"/></td>
+                            <td><span t-out="note_line['note']"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </xpath>
+    </template>
+</odoo>

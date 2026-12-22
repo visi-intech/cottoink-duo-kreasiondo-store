@@ -56,16 +56,9 @@ class SalesReportDetailPreview(models.TransientModel):
         }
 
     def action_preview_report_hourly(self):
-        self.ensure_one()
-        if not self.vit_date_from or not self.vit_date_to:
-            raise UserError("Tidak dapat menampilkan report. Mohon pilih Date From dan Date To")
-
-        url = f"/sales/report/hourly?date_from={self.vit_date_from}&date_to={self.vit_date_to}"
-        return {
-            'type': 'ir.actions.act_url',
-            'target': 'self',
-            'url': url,
-        }
+        # Template lama 'report_sales_hourly' sudah tidak ada; pakai preview generik
+        # (lihat sales_report_table.py), sama seperti di MC.
+        return self.with_context(report_preview_key='hourly').action_preview_report_table()
 
     def action_preview_report_hourly_category(self):
         self.ensure_one()

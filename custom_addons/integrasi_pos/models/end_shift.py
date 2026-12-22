@@ -209,6 +209,24 @@ class EndShiftSession(models.Model):
                 _logger.error(f"❌ Error in action_close: {e}")
                 raise UserError(f"Error saat closing shift: {str(e)}")
 
+    def action_pos_finish(self):
+        """Dipanggil dari tombol End Shift di POS: shift langsung Finished tanpa line payment
+        (tanpa tahap Closed, tanpa hitung uang per payment method, tanpa wizard notes)."""
+        for record in self:
+            record.line_ids.unlink()
+            record.with_context(skip_compute=True, skip_pin_validation=True).write({
+                'end_date': record.end_date or fields.Datetime.now(),
+                'state': 'finished',
+            })
+            cashier_logs = self.env['pos.cashier.log'].search([
+                ('employee_id', '=', record.cashier_id.id),
+                ('session_id', '=', record.session_id.id),
+                ('state', '!=', 'closed'),
+            ])
+            if cashier_logs:
+                cashier_logs.write({'state': 'closed'})
+        return True
+
     def action_finish(self):
         """
         ✅ SIMPLE: Wizard muncul jika ada amount_difference NEGATIF (shortage)
