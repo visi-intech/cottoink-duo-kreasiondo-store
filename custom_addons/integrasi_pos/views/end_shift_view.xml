@@ -79,30 +79,8 @@
               </group>
             </group>
             <notebook>
-              <page string="Shift Lines">
-                <field name="line_ids" context="{'parent_state': state, 'tree_view_ref': 'integrasi_pos.view_end_shift_line_tree'}">
-                  <tree editable="bottom" create="0" delete="0" decoration-danger="amount != expected_amount">
-                    <field name="payment_date" readonly="1"/>
-                    <field name="payment_method_id" readonly="1"/>
-                    <!-- ✅ FIXED: Amount selalu bisa diedit di tree, validasi PIN di write() -->
-                    <field name="amount" force_save="1" readonly="parent.state == 'finished'"/>
-                    <!-- ✅ Expected amount hanya visible di state 'finished' -->
-                    <field name="expected_amount" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
-                    <field name="amount_difference" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
-                    <!-- ✅ Tombol Update untuk convenience saat state finished -->
-                    <button name="action_open_pin_wizard"
-                      string="Update with PIN"
-                      type="object"
-                      icon="fa-lock"
-                      invisible="parent.state != 'finished' or session_state == 'closed'"
-                      class="btn-warning"/>
-                    <field name="state" column_invisible="1"/>
-                    <field name="temp_amount" column_invisible="1"/>
-                    <field name="session_state" column_invisible="1"/>
-                    <field name="end_shift_id" column_invisible="1"/>
-                  </tree>
-                </field>
-              </page>
+              <!-- Tab Shift Lines dihapus: End Shift dari POS langsung Finished tanpa line payment
+                   (end.shift.action_pos_finish). -->
               <!-- ✅ Page untuk Notes - MANDATORY -->
               <page string="Notes">
                   <field name="vit_notes" nolabel="1" placeholder="Add your notes here..." options="{'resizable': true}" invisible="state not in 'finished'" readonly="state == 'finished'"/>

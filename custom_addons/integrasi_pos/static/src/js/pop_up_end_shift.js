@@ -213,7 +213,7 @@ export class EndShiftSessionButtonPopup extends AbstractAwaitablePopup {
                     ['state', '=', 'in_progress'],
                     ['start_date', '=', startDateStr],
                 ],
-                ['id', 'line_ids'],
+                ['id'],
                 { limit: 1 }
             );
     
