@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+    <!-- Close Session juga tampil untuk kasir bertanda "Is Cashier" (getter vitIsCashierAllowedToClose di
+         close_session_cashier.js). Kondisi bawaan pos_hr dipertahankan, hanya ditambah "or". Tombol Backend
+         tidak diubah. -->
+    <t t-name="integrasi_pos.NavbarCloseSessionCashier" t-inherit="pos_hr.Navbar" t-inherit-mode="extension">
+        <xpath expr="//li[hasclass('close-button')]" position="attributes">
+            <attribute name="t-if">
+                !pos.config.module_pos_hr or pos.get_cashier().role === 'manager' or pos.get_cashier_user_id() === pos.pos_session.user_id[0] or vitIsCashierAllowedToClose
+            </attribute>
+        </xpath>
+    </t>
+</templates>
