@@ -138,6 +138,15 @@
         <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="after">
           <field name="vit_product_name" string="Product Name" readonly="1"/>
         </xpath>
+        <!-- Delivery Address (partner di dokumen Delivery / outgoing) disembunyikan di form.
+             Receive From (Receipt) dan Contact (tipe lain) tetap tampil. Field tetap ada di form
+             (invisible), jadi onchange, sync dan data tidak terpengaruh. -->
+        <xpath expr="//sheet//div[hasclass('o_td_label')][label[@for='partner_id']]" position="attributes">
+          <attribute name="invisible">picking_type_code == 'outgoing'</attribute>
+        </xpath>
+        <xpath expr="//sheet//group/field[@name='partner_id'][@nolabel='1']" position="attributes">
+          <attribute name="invisible">picking_type_code == 'outgoing'</attribute>
+        </xpath>
       </field>
     </record>
   </data>
