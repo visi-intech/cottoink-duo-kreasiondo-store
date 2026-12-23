@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        Template struk POSVIT 58mm versi Courier New (monospace, ukuran seragam 8pt).
+        noupdate="1": record dibuat saat install/upgrade pertama, setelah itu isinya
+        tidak ditimpa upgrade. Untuk menerapkan versi terbaru dari file ini pakai
+        tombol "Muat Template Default" di form template.
+        Pilih template ini per POS: Point of Sale > Settings > Custom Receipt.
+    -->
+    <data noupdate="1">
+        <record id="pos_receipt_posvit_courier" model="pos.receipt">
+            <field name="name">POSVIT 58mm Courier</field>
+            <field name="design_receipt"><![CDATA[
+<div class="pos-receipt" style="width:58mm;max-width:58mm;margin:0;padding:1mm;background:#fff;color:#000;font-family:'Courier New',Courier,monospace;font-size:8pt;font-weight:normal;">
+
+<style>
+.pos-receipt,
+.pos-receipt * {
+    font-family:'Courier New',Courier,monospace !important;
+    font-size:8pt !important;
+    font-weight:normal !important;
+    color:#000000 !important;
+    text-shadow:none !important;
+    -webkit-text-stroke:0.15px #000000;
+}
+.pos-receipt {
+    line-height:1.4 !important;
+    background:#ffffff !important;
+}
+.pos-receipt img {
+    -webkit-text-stroke:0;
+}
+</style>
+
+<!-- LOGO -->
+<t t-if="props.pos.config.receipt_logo">
+    <div style="text-align:center;margin-bottom:1mm;">
+        <img t-att-src="'data:image/png;base64,' + props.pos.config.receipt_logo"
+             style="max-width:40mm;max-height:20mm;" alt="Logo"/>
+    </div>
+</t>
+
+<!-- COMPANY -->
+<div style="text-align:center;line-height:1.4;margin-bottom:1mm;">
+    <t t-if="props.data.headerData.company.name">
+        <div><t t-esc="props.data.headerData.company.name"/></div>
+    </t>
+</div>
+
+<!-- ADDRESS -->
+<div style="text-align:center;line-height:1.4;margin-bottom:1mm;">
+    <t t-if="props.pos.config.receipt_address">
+        <t t-foreach="props.pos.config.receipt_address.split('\n')" t-as="addrLine" t-key="'addr_' + addrLine_index">
+            <div><t t-esc="addrLine"/></div>
+        </t>
+    </t>
+    <t t-else="">
+        <t t-if="props.pos.env.services.pos.company.street">
+            <div><t t-esc="props.pos.env.services.pos.company.street"/></div>
+        </t>
+        <t t-if="props.pos.env.services.pos.company.street2">
+            <div><t t-esc="props.pos.env.services.pos.company.street2"/></div>
+        </t>
+        <div>
+            <t t-if="props.pos.env.services.pos.company.city">
+                <t t-esc="props.pos.env.services.pos.company.city"/>
+            </t>
+            <t t-if="props.pos.env.services.pos.company.state_id">
+                <t t-if="props.pos.env.services.pos.company.city">, </t>
+                <t t-esc="props.pos.env.services.pos.company.state_id[1]"/>
+            </t>
+            <t t-if="props.pos.env.services.pos.company.zip">
+                <t t-esc="props.pos.env.services.pos.company.zip"/>
+            </t>
+        </div>
+    </t>
+
+    <t t-if="props.pos.config.receipt_phone">
+        <div>Telp: <t t-esc="props.pos.config.receipt_phone"/></div>
+    </t>
+    <t t-elif="props.pos.env.services.pos.company.phone">
+        <div><t t-esc="props.pos.env.services.pos.company.phone"/></div>
+    </t>
+    <t t-if="props.pos.env.services.pos.company.vat">
+        <div>NPWP: <t t-esc="props.pos.env.services.pos.company.vat"/></div>
+    </t>
+</div>
+
+<div style="border-top:1px solid #000;margin:1.5mm 0;"></div>
+
+<!-- TRANSACTION -->
+<div style="line-height:1.0;">
+    <div>
+        <span style="display:inline-block;width:30%;">No:</span>
+        <!-- Nomor POS order (pos.order.name); kalau belum tersimpan pakai nomor receipt -->
+        <span><t t-esc="props.data.vit_order_name || props.data.name || props.order.name"/></span>
+    </div>
+    <div>
+        <span style="display:inline-block;width:30%;">Date:</span>
+        <span>
+            <t t-if="props.order.date_order">
+                <t t-esc="props.order.date_order.toString().split('T')[0] + ' ' + props.order.date_order.toString().split('T')[1].split('.')[0]"/>
+            </t>
+            <t t-elif="props.order.creation_date">
+                <t t-esc="props.order.creation_date.toString().split('T')[0] + ' ' + props.order.creation_date.toString().split('T')[1].split('.')[0]"/>
+            </t>
+            <t t-else="">
+                <t t-esc="props.order.validation_date"/>
+            </t>
+        </span>
+    </div>
+    <div>
+        <span style="display:inline-block;width:30%;">Cashier:</span>
+        <span><t t-esc="props.receipt.headerData.cashier"/></span>
+    </div>
+    <div style="margin-top:1mm;text-align:right;">
+        <t t-if="props.data.reprint_count">
+            Copy Receipt (<t t-esc="props.data.reprint_count"/>)
+        </t>
+        <t t-elif="props.data.is_printed">Copy Receipt</t>
+        <t t-else="">Original Receipt</t>
+    </div>
+</div>
+
+<div style="border-top:1px solid #000;margin:1.5mm 0;"></div>
+
+<!-- PRODUCTS -->
+<t t-if="props.orderlines and props.orderlines.length">
+    <div style="line-height:1.5;">
+        <t t-foreach="props.orderlines" t-as="orderline" t-key="orderline_index">
+            <div style="margin-bottom:1.5mm;">
+                <div style="overflow-wrap:break-word;">
+                    <t t-if="orderline_index + 1 &lt; 10">0<t t-esc="orderline_index + 1"/>.</t>
+                    <t t-else=""><t t-esc="orderline_index + 1"/>.</t>
+                    <t t-esc="orderline.productName || 'Unknown Product'"/>
+                </div>
+                <div style="display:flex;justify-content:space-between;">
+                    <div>
+                        <t t-esc="orderline.qty || 0"/> x
+                        <t t-esc="(orderline.originalUnitPrice || orderline.unitPrice || '0').toString().replace('Rp','').replace(' ','').trim()"/>
+                    </div>
+                    <div style="text-align:right;">
+                        <t t-esc="(orderline.price || '0').toString().replace('Rp','').replace(' ','').trim()"/>
+                    </div>
+                </div>
+                <t t-if="orderline.discount and orderline.discount != '0' and orderline.discount != 0">
+                    <div style="margin-top:0.5mm;">
+                        Discount <t t-esc="orderline.discount"/>%
+                    </div>
+                </t>
+                <t t-if="orderline.customerNote and orderline.customerNote != ''">
+                    <div style="overflow-wrap:break-word;">
+                        Note: <t t-esc="orderline.customerNote"/>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </div>
+</t>
+
+<div style="border-top:1px solid #000;margin:1.5mm 0;"></div>
+
+<!-- TOTAL -->
+<div style="display:flex;justify-content:space-between;line-height:1.5;">
+    <span>TOTAL:</span>
+    <span>
+        <t t-esc="props.pos.env.utils.formatCurrency ? props.pos.env.utils.formatCurrency(props.data.amount_total || 0).replace('Rp','').replace(' ','').replace('.00','').trim() : '0'"/>
+    </span>
+</div>
+
+<!-- PAYMENT -->
+<t t-if="props.paymentlines">
+    <div style="margin-top:1.5mm;line-height:1.5;">
+        <t t-foreach="props.paymentlines" t-as="line" t-key="line_index">
+            <div style="display:flex;justify-content:space-between;">
+                <span>
+                    <t t-esc="line.name || 'Payment'"/>
+                    <t t-if="line.card_number"> (****<t t-esc="line.card_number"/>)</t>:
+                </span>
+                <span>
+                    <t t-esc="props.pos.env.utils.formatCurrency ? props.pos.env.utils.formatCurrency(line.amount || 0).replace('Rp','').replace(' ','').replace('.00','').trim() : '0'"/>
+                </span>
+            </div>
+        </t>
+        <div style="display:flex;justify-content:space-between;border-top:1px solid #000;margin-top:1mm;padding-top:1mm;">
+            <span>Change:</span>
+            <span>
+                <t t-esc="props.pos.env.utils.formatCurrency ? props.pos.env.utils.formatCurrency(props.receipt.change || 0).replace('Rp','').replace(' ','').replace('.00','').trim() : '0'"/>
+            </span>
+        </div>
+    </div>
+</t>
+
+<div style="border-top:1px dashed #000;margin:1.5mm 0;"></div>
+
+<!-- QUANTITY (Pcs hanya produk inventory; isStorable dari integrasi_pos) -->
+<t t-set="calculatedTotalQty" t-value="0"/>
+<t t-if="props.orderlines">
+    <t t-foreach="props.orderlines" t-as="qtyLine" t-key="'sumqty_' + qtyLine_index">
+        <t t-if="qtyLine.isStorable">
+            <t t-set="calculatedTotalQty" t-value="calculatedTotalQty + (qtyLine.qty * 1 || 0)"/>
+        </t>
+    </t>
+</t>
+<div>
+    <t t-esc="props.orderlines ? props.orderlines.length : 0"/> Item
+    <t t-esc="Math.floor(calculatedTotalQty)"/> Pcs
+</div>
+
+<!-- LOYALTY -->
+<t t-if="props.data.loyaltyStats">
+    <t t-foreach="props.data.loyaltyStats" t-as="_loyaltyStat" t-key="_loyaltyStat_index">
+        <t t-if="_loyaltyStat.program.portal_visible and (_loyaltyStat.points.won || _loyaltyStat.points.spent)">
+            <div style="margin-top:1.5mm;">
+                <div style="text-align:center;border-top:1px solid #000;margin:1mm 0;padding-top:1mm;">
+                    <t t-esc="_loyaltyStat.program.name"/>
+                </div>
+                <t t-if="_loyaltyStat.points.won">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span><t t-esc="_loyaltyStat.points.name"/> Won:</span>
+                        <span><t t-esc="Math.floor(_loyaltyStat.points.won)"/></span>
+                    </div>
+                </t>
+                <t t-if="_loyaltyStat.points.spent">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span><t t-esc="_loyaltyStat.points.name"/> Spent:</span>
+                        <span><t t-esc="Math.floor(_loyaltyStat.points.spent)"/></span>
+                    </div>
+                </t>
+                <t t-if="_loyaltyStat.points.balance">
+                    <div style="display:flex;justify-content:space-between;">
+                        <span>Balance <t t-esc="_loyaltyStat.points.name"/>:</span>
+                        <span><t t-esc="Math.floor(_loyaltyStat.points.balance)"/></span>
+                    </div>
+                </t>
+            </div>
+        </t>
+    </t>
+</t>
+
+<!-- CUSTOMER -->
+<t t-if="props.data.partner">
+    <div style="border-top:1px solid #000;margin-top:1.5mm;padding-top:1mm;">
+        Customer: <t t-esc="props.data.partner.name"/>
+    </div>
+</t>
+
+<!-- FOOTER -->
+<div style="text-align:center;border-top:1px solid #000;margin-top:1.5mm;padding-top:1.5mm;line-height:1.5;">
+    <t t-if="props.pos.config.vit_receipt_footer">
+        <t t-foreach="props.pos.config.vit_receipt_footer.split('\n')" t-as="footLine" t-key="'foot_' + footLine_index">
+            <div><t t-esc="footLine"/></div>
+        </t>
+    </t>
+    <t t-elif="props.receipt.footer_html">
+        <t t-out="props.receipt.footer_html"/>
+    </t>
+    <t t-elif="props.receipt.footer">
+        <t t-esc="props.receipt.footer"/>
+    </t>
+    <t t-else="">
+        <t t-if="props.pos.env.services.pos.company.street">
+            <div><t t-esc="props.pos.env.services.pos.company.street"/></div>
+        </t>
+        <t t-if="props.pos.env.services.pos.company.street2">
+            <div><t t-esc="props.pos.env.services.pos.company.street2"/></div>
+        </t>
+        <div>
+            <t t-if="props.pos.env.services.pos.company.city">
+                <t t-esc="props.pos.env.services.pos.company.city"/>
+            </t>
+            <t t-if="props.pos.env.services.pos.company.state_id">
+                <t t-if="props.pos.env.services.pos.company.city">, </t>
+                <t t-esc="props.pos.env.services.pos.company.state_id[1]"/>
+            </t>
+            <t t-if="props.pos.env.services.pos.company.zip">
+                <t t-esc="props.pos.env.services.pos.company.zip"/>
+            </t>
+        </div>
+        <t t-if="props.pos.env.services.pos.company.phone">
+            <div><t t-esc="props.pos.env.services.pos.company.phone"/></div>
+        </t>
+        <t t-if="props.pos.env.services.pos.company.vat">
+            <div>NPWP: <t t-esc="props.pos.env.services.pos.company.vat"/></div>
+        </t>
+        <div style="margin-top:1mm;">Powered by POSVIT</div>
+    </t>
+</div>
+
+</div>
+]]></field>
+        </record>
+    </data>
+</odoo>

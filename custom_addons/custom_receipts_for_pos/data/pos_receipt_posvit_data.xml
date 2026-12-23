@@ -71,7 +71,8 @@
     <div style="font-size:7pt; font-weight:700; line-height:1.4;">
         <div style="margin-bottom: 0.6mm;">
             <span style="display:inline-block; width:40%;">Transaction No:</span>
-            <span style="font-weight:800;"><t t-esc="props.order.name"/></span>
+            <!-- Nomor POS order (pos.order.name); kalau belum tersimpan pakai nomor receipt -->
+            <span style="font-weight:800;"><t t-esc="props.data.vit_order_name || props.data.name || props.order.name"/></span>
         </div>
         <div style="margin-bottom: 0.6mm;">
             <span style="display:inline-block; width:40%;">Transaction Date:</span>

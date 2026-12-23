@@ -52,6 +52,7 @@ from . import product_tag
 from . import res_partner_category
 from . import loyalty_history
 from . import pos_payment
+from . import pos_order_receipt_name
 from . import tuning_invoice_creation
 from . import customer_group
 from . import merchandise_category
