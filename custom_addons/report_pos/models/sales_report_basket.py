@@ -31,6 +31,88 @@ class SalesReportBasket(models.TransientModel):
         # Location = kode gudang (warehouse) dari Operation Type POS
         return config.name, (warehouse.code or '')
 
+    def _basket_collect(self):
+        """Data Basket Analysis, dipakai Excel (Print) dan Preview."""
+        self.ensure_one()
+        if not self.vit_date_from or not self.vit_date_to:
+            raise UserError("Tidak dapat menampilkan report. Mohon pilih Date From dan Date To")
+        if self.vit_date_from > self.vit_date_to:
+            raise UserError("Date From tidak boleh lebih besar dari Date To")
+
+        utc_from, utc_to = self._basket_utc_range()
+        domain = [
+            ('date_order', '>=', utc_from),
+            ('date_order', '<', utc_to),
+            ('state', 'in', ('paid', 'done', 'invoiced')),
+        ]
+        if self.vit_pos_config_ids:
+            domain.append(('config_id', 'in', self.vit_pos_config_ids.ids))
+        orders = self.env['pos.order'].search(domain, order='date_order')
+        if not orders:
+            raise UserError("Tidak ada data POS di periode tersebut.")
+
+        # data[config][tanggal] = {gross, disc, qty, net, basket}
+        data = defaultdict(lambda: defaultdict(lambda: defaultdict(float)))
+        for order in orders:
+            day = fields.Datetime.context_timestamp(self, order.date_order).date()
+            row = data[order.config_id][day]
+            net = sum(order.lines.mapped('price_subtotal_incl'))
+            row['net'] += net
+            row['gross'] += net  # sementara Gross = Net, Disc = 0 (menunggu definisi disc)
+            row['disc'] += 0.0
+            row['qty'] += sum(order.lines.mapped('qty'))
+            # Basket = jumlah transaksi (struk/invoice); order retur tidak dihitung sebagai basket
+            if not order.lines.filtered('refunded_orderline_id') and net >= 0:
+                row['basket'] += 1
+
+        def with_ratio(vals):
+            vals = dict(vals)
+            basket = vals.get('basket', 0)
+            vals['size'] = vals.get('net', 0) / basket if basket else 0.0
+            vals['ratio'] = vals.get('qty', 0) / basket if basket else 0.0
+            return vals
+
+        configs = sorted(data.keys(), key=lambda c: c.name or '')
+        stores = []
+        grand = defaultdict(float)
+        for config in configs:
+            store, location = self._basket_store_label(config)
+            days, total = [], defaultdict(float)
+            for day in sorted(data[config]):
+                vals = with_ratio(data[config][day])
+                vals['date'] = day.strftime('%d/%m/%Y')
+                days.append(vals)
+                for key in ('gross', 'disc', 'qty', 'net', 'basket'):
+                    total[key] += vals[key]
+                    grand[key] += vals[key]
+            stores.append({
+                'label': f"Store : {store},  - Location : {location}",
+                'code': location or config.name,
+                'days': days,
+                'total': with_ratio(total),
+                'avg_ratio': sum(d['ratio'] for d in days) / len(days) if days else 0.0,
+            })
+
+        if len(configs) == 1:
+            store, location = self._basket_store_label(configs[0])
+            title = f"{configs[0].name}({location})" if location else configs[0].name
+        else:
+            title = self.env.company.name
+        partner = self.env.company.partner_id
+        return {
+            'title': title,
+            'city': partner.city or '',
+            'country': partner.country_id.code or '',
+            'period': '%s  -  %s' % (self.vit_date_from.strftime('%d-%b-%Y'),
+                                     self.vit_date_to.strftime('%d-%b-%Y')),
+            'stores': stores,
+            'grand': with_ratio(grand),
+            'printed_by': self.env.user.name,
+            'printed_at': fields.Datetime.context_timestamp(
+                self, fields.Datetime.now()).strftime('%d/%m/%Y %I:%M %p'),
+        }
+
+
     def action_generate_sales_report_basket_analysis(self):
         self.ensure_one()
         if not self.vit_date_from or not self.vit_date_to:
