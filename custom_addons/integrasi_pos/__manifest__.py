@@ -135,6 +135,7 @@
             'integrasi_pos/static/src/js/refund_to_product_screen.js',
             'integrasi_pos/static/src/js/close_session.js',
             'integrasi_pos/static/src/js/close_session_cashier.js',
+            'integrasi_pos/static/src/js/pos_currency_no_zero_decimals.js',
             'integrasi_pos/static/src/js/barcode_override.js',
             'integrasi_pos/static/src/js/barcodeparser_patch.js',
             'integrasi_pos/static/src/js/timbangan_product_screen.js',
