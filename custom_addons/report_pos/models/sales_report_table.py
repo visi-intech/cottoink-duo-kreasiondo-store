@@ -18,6 +18,8 @@ class SalesReportTable(models.TransientModel):
     def _get_report_table(self, key):
         """Return dict: title, subtitle, header (list), rows (list of list)."""
         self.ensure_one()
+        if key == 'basket_analysis':
+            return self._basket_collect()
         if key not in REPORT_TABLES:
             raise UserError("Report tidak dikenal: %s" % key)
         return getattr(self, REPORT_TABLES[key])()
