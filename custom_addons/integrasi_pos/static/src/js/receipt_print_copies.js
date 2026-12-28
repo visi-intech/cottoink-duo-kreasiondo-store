@@ -24,6 +24,11 @@ function vitMarkAsCopy(root) {
 
 patch(PrinterService.prototype, {
     printWeb(el) {
+        if (!el) {
+            // Render struk gagal (lihat render_queue_fix.js); jangan crash
+            console.error("❌ Struk tidak bisa dicetak: hasil render kosong");
+            return false;
+        }
         // Kosongkan area cetak dulu. Core hanya menghapus sisa cetakan yang
         // class-nya sama, jadi tanpa ini wrapper 2 rangkap sebelumnya ikut tercetak.
         const container = document.querySelector(".render-container");

@@ -161,6 +161,7 @@
             'integrasi_pos/static/src/js/pole_display.js',
             'integrasi_pos/static/src/js/receipt_product_name.js',
             'integrasi_pos/static/src/js/receipt_print_copies.js',
+            'integrasi_pos/static/src/js/render_queue_fix.js',
             'integrasi_pos/static/src/js/remaining_amount_static.js',
             'integrasi_pos/static/src/js/receipt_order_name.js',
             'integrasi_pos/static/src/js/receipt_header.js',
