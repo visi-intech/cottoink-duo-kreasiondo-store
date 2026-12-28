@@ -77,6 +77,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -126,11 +127,11 @@ class SalesReportDetail(models.TransientModel):
                 worksheet.write(row, 18, product.vit_color or '')
                 worksheet.write(row, 19, order_line.product_uom_id.name or '')
                 worksheet.write(row, 20, order_line.qty)
-                worksheet.write(row, 21, self.format_number(order_line.price_unit) if order_line.price_unit else '')
+                worksheet.write_number(row, 21, order_line.price_unit or 0, num_format)
                 worksheet.write(row, 22, order_line.discount or 0)
                 worksheet.write(row, 23, ", ".join(order_line.tax_ids_after_fiscal_position.mapped('name')) or '')
-                worksheet.write(row, 24, self.format_number(order_line.price_subtotal) if order_line.price_subtotal else '')
-                worksheet.write(row, 25, self.format_number(order_line.price_subtotal_incl) if order_line.price_subtotal_incl else '')
+                worksheet.write_number(row, 24, order_line.price_subtotal or 0, num_format)
+                worksheet.write_number(row, 25, order_line.price_subtotal_incl or 0, num_format)
                 row += 1
 
         workbook.close()
@@ -184,6 +185,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -196,7 +198,7 @@ class SalesReportDetail(models.TransientModel):
 
         header = [
             'User', 'Kasir', 'Customer Code', 'Customer Name', 'Kode Currency', 'Kode Store', 'Nama Store',
-            'Invoice No.', 'Order No.', 'Session', 'No Retur', 'No HP', 'Tanggal', 'Tanggal Jatuh Tempo'
+            'Invoice No.', 'Order No.', 'Session', 'No Retur', 'No HP', 'Tanggal', 'Tanggal Jatuh Tempo',
             'Total Quantity', 'Total Bersih',
         ]
 
@@ -223,8 +225,8 @@ class SalesReportDetail(models.TransientModel):
             worksheet.write(row, 11, order.partner_id.mobile or '')
             worksheet.write(row, 12, local_date_order.strftime('%d/%m/%Y %H:%M:%S'))
             worksheet.write(row, 13, local_date_order.strftime('%d/%m/%Y %H:%M:%S'))
-            worksheet.write(row, 14, total_qty or '')
-            worksheet.write(row, 15, self.format_number(total_bersih) if total_bersih else '')
+            worksheet.write_number(row, 14, total_qty or 0)
+            worksheet.write_number(row, 15, total_bersih or 0, num_format)
             row += 1
 
         workbook.close()
@@ -278,6 +280,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -323,9 +326,9 @@ class SalesReportDetail(models.TransientModel):
                 total_trx = len(order_filtered)
                 total_sales = sum(order_filtered.mapped('amount_total'))
 
-                worksheet.write(row, col, total_qty or '')
-                worksheet.write(row, col + 1, total_trx or '')
-                worksheet.write(row, col + 2, self.format_number(total_sales) if total_sales else '')
+                worksheet.write_number(row, col, total_qty or 0)
+                worksheet.write_number(row, col + 1, total_trx or 0)
+                worksheet.write_number(row, col + 2, total_sales or 0, num_format)
 
                 col += 3
             row += 1
@@ -381,6 +384,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -416,9 +420,9 @@ class SalesReportDetail(models.TransientModel):
                 total_trx = len(order_filtered)
                 total_sales = sum(order_filtered.mapped('amount_total'))
 
-                worksheet.write(row, col, total_qty or '0')
-                worksheet.write(row, col + 1, total_trx or '0')
-                worksheet.write(row, col + 2, self.format_number(total_sales) if total_sales else '0')
+                worksheet.write_number(row, col, total_qty or 0)
+                worksheet.write_number(row, col + 1, total_trx or 0)
+                worksheet.write_number(row, col + 2, total_sales or 0, num_format)
 
                 col += 3
             row += 1
@@ -461,6 +465,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_cetak = fields.Date.today().strftime("%d %b %Y")
 
@@ -482,7 +487,7 @@ class SalesReportDetail(models.TransientModel):
             worksheet.write(row, 1, order.partner_id.name or '')
             worksheet.write(row, 2, order.partner_id.mobile or '')
             worksheet.write(row, 3, order.partner_id.name or '')
-            worksheet.write(row, 4, self.format_number(order.points) if order.points else '0')
+            worksheet.write_number(row, 4, order.points or 0, num_format)
             row += 1
 
         workbook.close()
@@ -518,6 +523,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         cust_code = customer.customer_code or ''
         cust_name = customer.name or ''
@@ -577,9 +583,9 @@ class SalesReportDetail(models.TransientModel):
             worksheet.write(row, 5, order.pos_order_id.name or '')
             worksheet.write(row, 6, order.pos_order_id.session_id.name or '')
             worksheet.write(row, 7, order.pos_order_id.config_id.name or '')
-            worksheet.write(row, 8, self.format_number(points_in) if points_in else '0')
-            worksheet.write(row, 9, self.format_number(points_out) if points_out else '0')
-            worksheet.write(row, 10, self.format_number(points_after) if points_after else '0')
+            worksheet.write_number(row, 8, points_in or 0, num_format)
+            worksheet.write_number(row, 9, points_out or 0, num_format)
+            worksheet.write_number(row, 10, points_after or 0, num_format)
             # worksheet.write(row, 11, order.is_integrated or '')
             row += 1
 
@@ -604,7 +610,13 @@ class SalesReportDetail(models.TransientModel):
         }
 
     def format_number(self, number):
+        # Hanya untuk teks tampilan. Di Excel pakai write_number + get_number_format
+        # supaya sel berisi angka (bisa dijumlah / diolah), bukan teks.
         return f"{number:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+    def get_number_format(self, workbook):
+        # Sel tetap angka; tampilan pemisah ribuan + 2 desimal mengikuti setting Excel
+        return workbook.add_format({'num_format': '#,##0.00'})
 
     def get_header_format(self, workbook):
         return workbook.add_format({
@@ -645,6 +657,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -695,9 +708,9 @@ class SalesReportDetail(models.TransientModel):
                         total_qty += sum(matching_lines.mapped('qty'))
                         total_sales += sum(matching_lines.mapped('price_subtotal_incl'))
 
-                worksheet.write(row, col, total_qty or '0')
-                worksheet.write(row, col + 1, len(trx_set) or '0')
-                worksheet.write(row, col + 2, self.format_number(total_sales) if total_sales else '0')
+                worksheet.write_number(row, col, total_qty or 0)
+                worksheet.write_number(row, col + 1, len(trx_set) or 0)
+                worksheet.write_number(row, col + 2, total_sales or 0, num_format)
 
                 col += 3
             row += 1
@@ -752,6 +765,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -805,9 +819,9 @@ class SalesReportDetail(models.TransientModel):
                         total_qty += sum(matching_lines.mapped('qty'))
                         total_sales += sum(matching_lines.mapped('price_subtotal_incl'))
 
-                worksheet.write(row, col, total_qty or '0')
-                worksheet.write(row, col + 1, len(trx_set) or '0')
-                worksheet.write(row, col + 2, self.format_number(total_sales) if total_sales else '0')
+                worksheet.write_number(row, col, total_qty or 0)
+                worksheet.write_number(row, col + 1, len(trx_set) or 0)
+                worksheet.write_number(row, col + 2, total_sales or 0, num_format)
 
                 col += 3
             row += 1
@@ -883,6 +897,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -916,13 +931,13 @@ class SalesReportDetail(models.TransientModel):
             worksheet.write(row, 1, data['store_code'])
             worksheet.write(row, 2, data['store_name'])
             worksheet.write(row, 3, data['category'])
-            worksheet.write(row, 4, data['qty'])
-            worksheet.write(row, 5, trx_count)
-            worksheet.write(row, 6, data['valuesales'])
+            worksheet.write_number(row, 4, data['qty'] or 0)
+            worksheet.write_number(row, 5, trx_count or 0)
+            worksheet.write_number(row, 6, data['valuesales'] or 0, num_format)
             # worksheet.write(row, 7, data['valuestock'])
-            worksheet.write(row, 7, ATV)
-            worksheet.write(row, 8, UPT)
-            worksheet.write(row, 9, AUR)
+            worksheet.write_number(row, 7, ATV or 0, num_format)
+            worksheet.write_number(row, 8, UPT or 0, num_format)
+            worksheet.write_number(row, 9, AUR or 0, num_format)
             worksheet.write(row, 10, data['durasi'])
             row += 1
 
@@ -997,6 +1012,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -1033,13 +1049,13 @@ class SalesReportDetail(models.TransientModel):
             worksheet.write(row, 1, data['store_code'])
             worksheet.write(row, 2, data['store_name'])
             worksheet.write(row, 3, data['brand'])
-            worksheet.write(row, 4, data['qty'])
-            worksheet.write(row, 5, trx_count)
-            worksheet.write(row, 6, data['valuesales'])
+            worksheet.write_number(row, 4, data['qty'] or 0)
+            worksheet.write_number(row, 5, trx_count or 0)
+            worksheet.write_number(row, 6, data['valuesales'] or 0, num_format)
             # worksheet.write(row, 7, data['valuestock'])
-            worksheet.write(row, 7, ATV)
-            worksheet.write(row, 8, UPT)
-            worksheet.write(row, 9, AUR)
+            worksheet.write_number(row, 7, ATV or 0, num_format)
+            worksheet.write_number(row, 8, UPT or 0, num_format)
+            worksheet.write_number(row, 9, AUR or 0, num_format)
             worksheet.write(row, 10, data['durasi'])
             row += 1
 
@@ -1092,6 +1108,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -1123,7 +1140,7 @@ class SalesReportDetail(models.TransientModel):
                 worksheet.write(row, 6, order.config_id.name or '')
                 worksheet.write(row, 7, order.config_id.name or '')
                 worksheet.write(row, 8, order_line.payment_method_id.name or '')
-                worksheet.write(row, 9, self.format_number(order_line.amount) if order_line.amount else '')
+                worksheet.write_number(row, 9, order_line.amount or 0, num_format)
                 worksheet.write(row, 10, order_line.payment_date.strftime('%Y-%m-%d %H:%M:%S') if order_line.payment_date else '')
                 row += 1
 
@@ -1168,6 +1185,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -1199,9 +1217,9 @@ class SalesReportDetail(models.TransientModel):
                     worksheet.write(row, 4, shift.session_id.config_id.name or '')
                     worksheet.write(row, 5, shift.session_id.config_id.name or '')
                     worksheet.write(row, 6, order_line.payment_method_id.name or '')
-                    worksheet.write(row, 7, self.format_number(order_line.amount) if order_line.amount else '')
-                    worksheet.write(row, 8, self.format_number(order_line.expected_amount) if order_line.expected_amount else '')
-                    worksheet.write(row, 9, self.format_number(order_line.amount_difference) if order_line.amount_difference else '')
+                    worksheet.write_number(row, 7, order_line.amount or 0, num_format)
+                    worksheet.write_number(row, 8, order_line.expected_amount or 0, num_format)
+                    worksheet.write_number(row, 9, order_line.amount_difference or 0, num_format)
                     worksheet.write(row, 10, shift.doc_num or '')
                     worksheet.write(row, 11, shift.session_id.name or '')
                     row += 1
@@ -1262,6 +1280,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -1289,9 +1308,9 @@ class SalesReportDetail(models.TransientModel):
                 worksheet.write(row, 2, shift.session_id.config_id.name or '')
                 worksheet.write(row, 3, shift.session_id.config_id.name or '')
                 worksheet.write(row, 4, order_line.payment_method_id.name or '')
-                worksheet.write(row, 5, self.format_number(order_line.amount) if order_line.amount else '')
-                worksheet.write(row, 6, self.format_number(order_line.expected_amount) if order_line.expected_amount else '')
-                worksheet.write(row, 7, self.format_number(order_line.amount_difference) if order_line.amount_difference else '')
+                worksheet.write_number(row, 5, order_line.amount or 0, num_format)
+                worksheet.write_number(row, 6, order_line.expected_amount or 0, num_format)
+                worksheet.write_number(row, 7, order_line.amount_difference or 0, num_format)
                 worksheet.write(row, 8, shift.doc_num or '')
                 worksheet.write(row, 9, shift.session_id.name or '')
                 row += 1
@@ -1343,6 +1362,7 @@ class SalesReportDetail(models.TransientModel):
         workbook = xlsxwriter.Workbook(output)
         worksheet = workbook.add_worksheet()
         header_format = self.get_header_format(workbook)
+        num_format = self.get_number_format(workbook)
 
         tanggal_dari = self.vit_date_from.strftime("%d/%m/%Y") if self.vit_date_from else ''
         tanggal_sampai = self.vit_date_to.strftime("%d/%m/%Y") if self.vit_date_to else ''
@@ -1371,9 +1391,9 @@ class SalesReportDetail(models.TransientModel):
                 worksheet.write(row, 3, local_inventory_date.strftime('%Y-%m-%d %H:%M:%S') if local_inventory_date else '')
                 worksheet.write(row, 4, order_line.product_id.name or '')
                 worksheet.write(row, 5, order_line.lot_id.name or '')
-                worksheet.write(row, 6, order_line.qty_hand or '0')
-                worksheet.write(row, 7, order_line.counted_qty or '0')
-                worksheet.write(row, 8, order_line.difference_qty or '0')
+                worksheet.write_number(row, 6, order_line.qty_hand or 0)
+                worksheet.write_number(row, 7, order_line.counted_qty or 0)
+                worksheet.write_number(row, 8, order_line.difference_qty or 0)
                 worksheet.write(row, 9, order_line.uom_id.name or '')
                 row += 1
 
