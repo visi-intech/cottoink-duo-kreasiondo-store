@@ -14,6 +14,12 @@
             <!-- Menambahkan Summary setelah payment buttons -->
             <PaymentScreenPaymentLines paymentLines="paymentLines" deleteLine.bind="deletePaymentLine" sendForceDone.bind="sendForceDone" sendPaymentReverse.bind="sendPaymentReverse" sendPaymentCancel.bind="sendPaymentCancel" sendPaymentRequest.bind="sendPaymentRequest" selectLine.bind="selectPaymentLine" updateSelectedPaymentline.bind="updateSelectedPaymentline" />
         </xpath>
+        <!-- Tombol Invoice read only: selalu aktif (dicentang otomatis di custom_invoice.js),
+             tidak bisa dimatikan kasir -->
+        <xpath expr="//button[hasclass('js_invoice')]" position="attributes">
+            <attribute name="t-att-disabled">currentOrder.is_to_invoice()</attribute>
+            <attribute name="title">Invoice selalu aktif</attribute>
+        </xpath>
     </t>
 
 </templates>
