@@ -13,9 +13,18 @@ const VIT_RECEIPT_COPIES = 2;
 
 patch(PrinterService.prototype, {
     printWeb(el) {
+        // Kosongkan area cetak dulu. Core hanya menghapus sisa cetakan yang
+        // class-nya sama, jadi tanpa ini wrapper 2 rangkap sebelumnya ikut tercetak.
+        const container = document.querySelector(".render-container");
+        if (container) {
+            container.replaceChildren();
+        }
         const copies = this.vitReceiptCopies || 1;
         if (copies > 1 && el) {
             const wrapper = document.createElement("div");
+            // Wajib punya class: core membuat selector dari classList elemen ini
+            // (tanpa class jadi selector "." dan error querySelectorAll).
+            wrapper.className = "vit-receipt-copies";
             for (let i = 0; i < copies; i++) {
                 const copy = el.cloneNode(true);
                 if (i < copies - 1) {
