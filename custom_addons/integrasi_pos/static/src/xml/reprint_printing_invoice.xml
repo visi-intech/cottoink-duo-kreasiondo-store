@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+    <!--
+        Tombol "Re-Print Struk" (cetak lewat print service localhost:3001) DIHILANGKAN
+        dari layar Reprint Receipt. Reprint cukup lewat tombol "Print Receipt" bawaan.
+        Method printViaLocalhost di reprint_printing_invoice.js dibiarkan (tidak dipanggil).
+        Untuk menampilkan lagi, aktifkan kembali blok di bawah.
+
     <t t-inherit="point_of_sale.ReprintReceiptScreen" t-inherit-mode="extension">
         <xpath expr="//button[@t-on-click='tryReprint']" position="after">
             <button class="button print btn btn-lg btn-warning mt-2" t-on-click="printViaLocalhost">
@@ -8,5 +14,6 @@
             </button>
         </xpath>
     </t>
+    -->
 
 </templates>

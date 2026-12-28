@@ -149,22 +149,10 @@ patch(ClosePosPopup.prototype, {
     },
 
     async closeSession() {
-        // 1. Check for unclosed shifts
-        const unclosedShifts = await this.orm.call(
-            "end.shift",
-            "check_unclosed_shifts",
-            [this.pos.pos_session.id]
-        );
-
-        if (unclosedShifts && unclosedShifts.length > 0) {
-            await this.popup.add(ErrorPopup, {
-                title: _t("Cannot Close Session"),
-                body: _t(
-                    "There are shifts that are not done yet. Please confirm all the shifts before closing the session."
-                ),
-            });
-            return;
-        }
+        // 1. Cek shift yang belum selesai DIMATIKAN: fitur Close Shift tidak dipakai, jadi
+        //    shift (termasuk yang terlanjur dibuat sebelum fitur dimatikan) tidak pernah
+        //    selesai dan akan selalu memblokir Close Session.
+        //    Untuk mengaktifkan lagi: panggil end.shift.check_unclosed_shifts di sini.
 
         // 2. Show CustomNumpadPopup for cash counted
         console.log("🎯 Showing CustomNumpadPopUp...");

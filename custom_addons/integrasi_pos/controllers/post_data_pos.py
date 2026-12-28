@@ -191,26 +191,16 @@ class PosController(http.Controller):
             })
             log_id = new_log.id
 
-        # ✅ Check if any EndShift for this cashier is already 'opened' or 'in_progress'
+        # Fitur Close Shift DIMATIKAN: login kasir tidak lagi membuat end.shift otomatis.
+        # (Dulu: buat end.shift 'in_progress' kalau belum ada; shift itu baru selesai lewat
+        # tombol Close Shift di POS. Tanpa tombol itu shift tidak pernah selesai.)
         existing_shift = EndShift.search([
             ('cashier_id', '=', employee_id),
             ('session_id', '=', session_id),
             ('state', 'in', ['opened', 'in_progress']),
         ], limit=1)
-
         end_shift_created = False
         end_shift_id = existing_shift.id if existing_shift else None
-
-        if not existing_shift:
-            new_end_shift = EndShift.create({
-                'cashier_id': employee_id,
-                'session_id': session_id,
-                'start_date': fields.Datetime.now(),  # Only if new
-                'state': 'opened',
-            })
-            new_end_shift.action_start_progress()
-            end_shift_created = True
-            end_shift_id = new_end_shift.id
 
         return {
             'success': True,

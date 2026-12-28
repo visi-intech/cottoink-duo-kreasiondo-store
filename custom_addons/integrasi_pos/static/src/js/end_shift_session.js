@@ -42,8 +42,11 @@ class EndShiftSessionButton extends Component {
     }
 }
 
-// Tambahkan tombol ke ProductScreen
+// Fitur Close Shift DIMATIKAN (tidak dipakai). Tombol tidak tampil di ProductScreen.
+// Terkait: menu Shift backend (end_shift_view.xml), pembuatan shift saat login kasir
+// (post_data_pos.py) dan cek shift saat Close Session (close_session.js) juga dimatikan.
+// Untuk mengaktifkan lagi: ubah condition jadi () => true dan kembalikan bagian terkait.
 ProductScreen.addControlButton({
     component: EndShiftSessionButton,
-    condition: () => true,
+    condition: () => false,
 });
