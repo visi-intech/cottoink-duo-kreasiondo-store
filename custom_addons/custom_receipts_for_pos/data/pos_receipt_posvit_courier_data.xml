@@ -90,10 +90,15 @@
 
 <!-- TRANSACTION -->
 <div style="line-height:1.0;">
-    <div>
+    <!-- Nomor POS order (pos.order.name); hanya tampil kalau order sudah tersimpan di server -->
+    <div t-if="props.data.vit_order_name">
         <span style="display:inline-block;width:30%;">No:</span>
-        <!-- Nomor POS order (pos.order.name); kalau belum tersimpan pakai nomor receipt -->
-        <span><t t-esc="props.data.vit_order_name || props.data.name || props.order.name"/></span>
+        <span><t t-esc="props.data.vit_order_name"/></span>
+    </div>
+    <!-- Nomor receipt (pos_reference, mis. Order 00003-074-0002) -->
+    <div>
+        <span style="display:inline-block;width:30%;">Receipt:</span>
+        <span><t t-esc="props.data.name || props.order.name"/></span>
     </div>
     <div>
         <span style="display:inline-block;width:30%;">Date:</span>
