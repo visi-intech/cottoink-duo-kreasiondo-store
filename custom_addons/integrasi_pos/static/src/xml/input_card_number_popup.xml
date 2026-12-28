@@ -17,10 +17,16 @@
 
                     <!-- Display Input - Compact -->
                     <div class="input-container">
-                        <div class="input-field" t-att-class="state.error ? 'error form-control' : 'form-control'">
-                            <span t-esc="state.inputValue || props.placeholder" 
-                                t-att-class="!state.inputValue ? 'placeholder text-muted' : 'input-text'" />
-                        </div>
+                        <!-- Bisa diketik pakai keyboard; kursor langsung di sini saat popup dibuka.
+                             Enter = OK, Esc = Batal (bawaan AbstractAwaitablePopup). -->
+                        <input type="text" inputmode="numeric" autocomplete="off"
+                               t-ref="vitInput"
+                               class="input-field input-text text-center"
+                               t-att-class="state.error ? 'error form-control' : 'form-control'"
+                               t-att-placeholder="props.placeholder"
+                               t-att-maxlength="props.maxLength or null"
+                               t-att-value="state.inputValue"
+                               t-on-input="onInput"/>
                         <div class="error-message text-danger" t-if="state.error" t-esc="state.error"/>
                     </div>
 

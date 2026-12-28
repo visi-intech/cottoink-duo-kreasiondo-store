@@ -11,6 +11,17 @@ import { ReceiptScreen } from "@point_of_sale/app/screens/receipt_screen/receipt
 
 const VIT_RECEIPT_COPIES = 2;
 
+// Ganti tulisan "Original Receipt" (dari template struk) jadi "Copy Receipt"
+function vitMarkAsCopy(root) {
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+        if (node.nodeValue.includes("Original Receipt")) {
+            node.nodeValue = node.nodeValue.replace("Original Receipt", "Copy Receipt");
+        }
+    }
+}
+
 patch(PrinterService.prototype, {
     printWeb(el) {
         // Kosongkan area cetak dulu. Core hanya menghapus sisa cetakan yang
@@ -27,6 +38,10 @@ patch(PrinterService.prototype, {
             wrapper.className = "vit-receipt-copies";
             for (let i = 0; i < copies; i++) {
                 const copy = el.cloneNode(true);
+                if (i > 0) {
+                    // Lembar 1 = Original Receipt, lembar berikutnya = Copy Receipt
+                    vitMarkAsCopy(copy);
+                }
                 if (i < copies - 1) {
                     copy.style.breakAfter = "page";
                     copy.style.pageBreakAfter = "always";

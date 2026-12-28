@@ -4,7 +4,7 @@ import { patch } from "@web/core/utils/patch";
 import { PaymentScreen } from "@point_of_sale/app/screens/payment_screen/payment_screen";
 import { ErrorPopup } from "@point_of_sale/app/errors/popups/error_popup";
 import { AbstractAwaitablePopup } from "@point_of_sale/app/popup/abstract_awaitable_popup";
-import { useState } from "@odoo/owl";
+import { onMounted, useRef, useState } from "@odoo/owl";
 import { useService } from "@web/core/utils/hooks";
 import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/order_receipt";
 import { ConnectionLostError } from "@web/core/network/rpc_service";
@@ -420,15 +420,45 @@ export class NumericKeyboardPopup extends AbstractAwaitablePopup {
     setup() {
         super.setup();
         this.state = useState({ inputValue: "", error: "" });
+        this.vitInputRef = useRef("vitInput");
+        onMounted(() => this.vitFocusInput());
+    }
+
+    vitFocusInput() {
+        const input = this.vitInputRef.el;
+        if (input) {
+            input.focus();
+            input.setSelectionRange(input.value.length, input.value.length);
+        }
+    }
+
+    // Hanya angka (dan titik), dibatasi maxLength
+    vitSanitize(value) {
+        let clean = (value || "").replace(/[^0-9.]/g, "");
+        if (this.props.maxLength) {
+            clean = clean.slice(0, this.props.maxLength);
+        }
+        return clean;
+    }
+
+    onInput(ev) {
+        const clean = this.vitSanitize(ev.target.value);
+        if (clean !== ev.target.value) {
+            ev.target.value = clean;
+        }
+        this.state.inputValue = clean;
+        this.state.error = "";
     }
 
     onKeyPress(key) {
         if (key === "clear") {
             this.state.inputValue = "";
         } else {
-            this.state.inputValue += key;
+            this.state.inputValue = this.vitSanitize(this.state.inputValue + key);
         }
         this.state.error = "";
+        // Kursor tetap di kotak input setelah klik tombol numpad
+        this.vitFocusInput();
     }
 
     getPayload() {
