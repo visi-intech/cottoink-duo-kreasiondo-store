@@ -10,7 +10,7 @@
         <record id="pos_receipt_posvit_default" model="pos.receipt">
             <field name="name">POSVIT 58mm</field>
             <field name="design_receipt"><![CDATA[
-<div class="pos-receipt" style="max-width: 58mm; margin: 0; padding: 1mm; font-family: Arial, sans-serif;">
+<div class="pos-receipt" style="max-width: 58mm; margin: 0; padding: 0 1mm 1mm 1mm; font-family: Arial, sans-serif;">
 
     <!-- Header Logo (per POS: Point of Sale > Settings > Custom Receipt) -->
     <t t-if="props.pos.config.receipt_logo">
