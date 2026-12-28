@@ -138,6 +138,11 @@
         <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_id']" position="after">
           <field name="vit_product_name" string="Product Name" readonly="1"/>
         </xpath>
+        <!-- TS Out: Stock Available per baris (on hand - TS Out lain yang belum Done), dihitung ulang tiap dibuka -->
+        <xpath expr="//field[@name='move_ids_without_package']/tree/field[@name='product_uom_qty']" position="before">
+          <field name="vit_ts_qty_available" string="Stock Available" readonly="1" optional="show"
+                 column_invisible="not parent.vit_ts_is_ts_out" invisible="state in ('done', 'cancel')"/>
+        </xpath>
         <!-- Delivery Address (partner di dokumen Delivery / outgoing) disembunyikan di form.
              Receive From (Receipt) dan Contact (tipe lain) tetap tampil. Field tetap ada di form
              (invisible), jadi onchange, sync dan data tidak terpengaruh. -->

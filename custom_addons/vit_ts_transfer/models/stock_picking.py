@@ -3,7 +3,7 @@ from collections import defaultdict
 import re
 
 from odoo import Command, _, api, fields, models
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import float_compare, float_is_zero
 
 _logger = logging.getLogger(__name__)
@@ -37,6 +37,10 @@ class StockPicking(models.Model):
     vit_ts_is_ts_out = fields.Boolean(string='Is TS Out', compute='_compute_vit_ts_is_ts_out',
                                        help='Technical: dokumen ini memakai operation type TS Out.')
     vit_ts_in_count = fields.Integer(string='TS In', compute='_compute_vit_ts_in_count')
+    vit_ts_stock_check = fields.Boolean(
+        string='Cek Stock Available', readonly=True, copy=False,
+        help='Technical: TS Out yang dibuat setelah fitur cek Stock Available aktif. Hanya dokumen ini '
+             'yang dicek saat Save (TS Out lama tidak terpengaruh).')
 
     @staticmethod
     def _vit_ts_normalize_type_name(name):
@@ -153,7 +157,13 @@ class StockPicking(models.Model):
                 vals, picking_type, is_ts_in=(prefix == 'TSIN')).code or '').strip()
             if code:  # tanpa kode WH: biarkan penomoran bawaan Odoo
                 vals['name'] = self._vit_ts_next_name(prefix, code, batch_counter)
-        return super().create(vals_list)
+        pickings = super().create(vals_list)
+        # Dokumen baru: tandai untuk cek Stock Available saat Save (TS Out lama tidak ditandai)
+        ts_out = pickings.filtered('vit_ts_is_ts_out')
+        if ts_out:
+            ts_out.write({'vit_ts_stock_check': True})
+            ts_out._vit_ts_check_stock_available()
+        return pickings
 
     @api.model
     def default_get(self, fields_list):
@@ -181,7 +191,106 @@ class StockPicking(models.Model):
                 warehouse = self._vit_ts_match_stock_warehouse(picking.target_location)
                 if picking.vit_ts_warehouse_dest_id != warehouse:
                     picking.vit_ts_warehouse_dest_id = warehouse
+        if self.VIT_TS_STOCK_CHECK_FIELDS.intersection(vals):
+            self._vit_ts_check_stock_available()
         return res
+
+    # ------------------------------------------------------------------
+    # Cek Stock Available saat Save (TS Out baru saja, sama seperti MC)
+    # available = on hand Source Location - qty TS Out lain yang belum Done (termasuk Draft)
+    # Store tidak memakai Transfer Request, jadi sisa TR tidak ikut dihitung.
+    # ------------------------------------------------------------------
+    VIT_TS_STOCK_CHECK_FIELDS = {'move_ids', 'move_ids_without_package', 'move_line_ids',
+                                 'move_line_ids_without_package', 'location_id', 'picking_type_id'}
+    VIT_TS_PENDING_MOVE_EXCLUDED_STATES = ('done', 'cancel')
+
+    @api.model
+    def _vit_ts_lock_locations(self, location_ids):
+        """Kunci stock per source location untuk TS Out yang disimpan bersamaan.
+        Odoo memakai isolasi REPEATABLE READ: advisory lock saja membuat B menunggu A, tapi B
+        tetap membaca snapshot lama (tanpa simpanan A). UPDATE kosong pada baris lokasi membuat
+        transaksi B gagal 'serialization failure' kalau A sudah commit lebih dulu; Odoo lalu
+        mengulang request B dengan snapshot baru, sehingga stock available B dihitung ulang."""
+        for location_id in sorted(set(location_ids)):
+            self.env.cr.execute("UPDATE stock_location SET id = id WHERE id = %s", (location_id,))
+
+    @api.model
+    def _vit_ts_out_type_ids(self):
+        # filter di Python (bukan ilike) supaya nama dengan spasi tersembunyi tetap ketemu
+        return self.env['stock.picking.type'].sudo().with_context(active_test=False).search([]).filtered(
+            lambda t: self._vit_ts_type_matches(t, TS_OUT_NAME)).ids
+
+    @api.model
+    def _vit_ts_get_reserved_qty(self, location, products, exclude_picking_ids=()):
+        """Qty (UoM produk) yang sudah 'dipakai' TS Out lain di source location, per produk:
+        TS Out yang belum Done/Cancel (termasuk Draft, termasuk TS Out lama). Qty = Quantity
+        yang sudah diisi user kalau ada, kalau belum pakai Demand. TS Out yang sedang dibuka
+        (exclude_picking_ids) tidak dihitung. Return {product_id: qty}."""
+        if not products:
+            return {}
+        type_ids = self._vit_ts_out_type_ids()
+        if not type_ids:
+            return {}
+        domain = [
+            ('product_id', 'in', products.ids),
+            ('state', 'not in', self.VIT_TS_PENDING_MOVE_EXCLUDED_STATES),
+            ('picking_id', '!=', False),
+            ('picking_id.picking_type_id', 'in', type_ids),
+            ('location_id', 'child_of', location.id),
+        ]
+        exclude_picking_ids = [i for i in (exclude_picking_ids or ()) if i]
+        if exclude_picking_ids:
+            domain.append(('picking_id', 'not in', exclude_picking_ids))
+        reserved = {}
+        for move in self.env['stock.move'].sudo().search(domain):
+            qty_move_uom = move.quantity if move.quantity > 0 else move.product_uom_qty
+            qty = move.product_uom._compute_quantity(qty_move_uom, move.product_id.uom_id)
+            reserved[move.product_id.id] = reserved.get(move.product_id.id, 0.0) + qty
+        return reserved
+
+    def _vit_ts_check_stock_available(self):
+        """Save TS Out baru (vit_ts_stock_check): qty tidak boleh melebihi Stock Available di Source
+        Location = on hand - TS Out lain yang belum Done. Stock dihitung ulang dari database saat
+        Save, dan dikunci per lokasi: kalau orang lain menyimpan lebih dulu, dokumen ini dihitung
+        ulang dengan data terbaru. Validate punya cek on hand sendiri (_vit_check_ts_out_stock)."""
+        if self.env.context.get('vit_ts_validating'):
+            return
+        pickings = self.filtered(lambda p: p.vit_ts_stock_check and p.vit_ts_is_ts_out
+                                 and p.state not in ('done', 'cancel'))
+        if not pickings:
+            return
+        precision = self.env['decimal.precision'].precision_get('Product Unit of Measure')
+        moves_all = pickings.move_ids.filtered(
+            lambda m: m.state not in ('done', 'cancel') and m.product_id.type == 'product')
+        self._vit_ts_lock_locations(moves_all.location_id.ids)
+        for picking in pickings:
+            needed = defaultdict(float)  # (lokasi, product) -> qty (UoM produk)
+            for move in moves_all.filtered(lambda m: m.picking_id == picking):
+                qty = move.quantity if move.quantity > 0 else move.product_uom_qty
+                needed[(move.location_id, move.product_id)] += move.product_uom._compute_quantity(
+                    qty, move.product_id.uom_id)
+            errors = []
+            for (location, product), qty in needed.items():
+                on_hand = product.with_context(location=location.id, compute_child=True).qty_available
+                reserved = self._vit_ts_get_reserved_qty(
+                    location, product, exclude_picking_ids=picking.ids).get(product.id, 0.0)
+                available = on_hand - reserved
+                if float_compare(qty, available, precision_digits=precision) > 0:
+                    errors.append(_(
+                        "- [%(code)s] %(name)s: diminta %(qty)s %(uom)s, stock available %(available)s "
+                        "(on hand %(on_hand)s, dipakai TS Out lain %(reserved)s)",
+                        code=product.default_code or '-', name=product.name, qty=qty,
+                        uom=product.uom_id.name, available=max(available, 0.0),
+                        on_hand=on_hand, reserved=reserved))
+            if errors:
+                raise ValidationError(_(
+                    "TS Out %(doc)s tidak bisa disimpan karena qty melebihi stock available di "
+                    "%(loc)s:\n%(lines)s",
+                    doc=picking.name, loc=picking.location_id.display_name, lines="\n".join(errors)))
+
+    def button_validate(self):
+        # Validate: cek Save (Stock Available) dilewati, diganti cek on hand saat Done
+        return super(StockPicking, self.with_context(vit_ts_validating=True)).button_validate()
 
     @api.onchange('target_location')
     def _onchange_vit_ts_target_location(self):
@@ -413,7 +522,9 @@ class StockPicking(models.Model):
         """Hook di picking (bukan button_validate) supaya TS In tetap terbentuk lewat
         wizard backorder / immediate transfer maupun validasi dari kode."""
         self._vit_check_ts_out_stock()
-        res = super()._action_done()
+        # Validasi lewat jalur mana pun (tombol, wizard, sync): cek Save (Stock Available) dilewati,
+        # karena yang berlaku saat Done adalah cek on hand di atas.
+        res = super(StockPicking, self.with_context(vit_ts_validating=True))._action_done()
         for picking in self.filtered(lambda p: p.state == 'done' and p.vit_ts_is_ts_out):
             try:
                 # savepoint: kegagalan bikin TS In tidak boleh membatalkan validasi TS Out
@@ -476,6 +587,40 @@ class StockMove(models.Model):
     _inherit = 'stock.move'
 
     vit_product_name = fields.Char(string='Product Name', related='product_id.name', readonly=True)
+    vit_ts_qty_available = fields.Float(
+        string='Stock Available', compute='_compute_vit_ts_qty_available', digits=(16, 3),
+        help='TS Out: on hand di Source Location dikurangi qty TS Out lain yang belum Done '
+             '(UoM produk). Dihitung ulang setiap kali dibuka.')
+
+    @api.depends('product_id', 'location_id', 'picking_id')
+    def _compute_vit_ts_qty_available(self):
+        Picking = self.env['stock.picking']
+        for move in self:
+            picking = move.picking_id
+            location = move.location_id or picking.location_id
+            if (not move.product_id or move.product_id.type != 'product' or not location
+                    or not picking.vit_ts_is_ts_out):
+                move.vit_ts_qty_available = 0.0
+                continue
+            on_hand = move.product_id.with_context(location=location.id, compute_child=True).qty_available
+            reserved = Picking._vit_ts_get_reserved_qty(
+                location, move.product_id, exclude_picking_ids=picking._origin.ids)
+            move.vit_ts_qty_available = on_hand - reserved.get(move.product_id.id, 0.0)
+
+    VIT_TS_STOCK_CHECK_FIELDS = {'product_id', 'product_uom_qty', 'quantity', 'product_uom',
+                                 'location_id', 'move_line_ids', 'picking_id'}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        moves = super().create(vals_list)
+        moves.picking_id._vit_ts_check_stock_available()
+        return moves
+
+    def write(self, vals):
+        res = super().write(vals)
+        if self.VIT_TS_STOCK_CHECK_FIELDS.intersection(vals):
+            self.picking_id._vit_ts_check_stock_available()
+        return res
 
     vit_ts_out_move_id = fields.Many2one('stock.move', string='TS Out Move',
                                           readonly=True, index=True, copy=False,
