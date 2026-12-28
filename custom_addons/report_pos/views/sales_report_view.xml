@@ -320,6 +320,7 @@
                 </sheet>
                 <footer>
                     <button name="action_generate_sales_report_basket_analysis" string="Print" type="object" class="btn-primary"/>
+                    <button name="action_preview_report_table" string="Preview" type="object" class="btn-secondary" context="{'report_preview_key': 'basket_analysis'}"/>
                     <button string="Cancel" class="btn-secondary" special="cancel" />
                 </footer>
             </form>
