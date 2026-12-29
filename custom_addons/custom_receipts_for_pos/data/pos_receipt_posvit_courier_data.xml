@@ -198,17 +198,19 @@
 
 <div style="border-top:1px dashed #000;margin:1.5mm 0;"></div>
 
-<!-- QUANTITY (Pcs hanya produk inventory; isStorable dari integrasi_pos) -->
+<!-- QUANTITY (Item & Pcs hanya produk inventory; diskon/jasa/reward tidak dihitung; isStorable dari integrasi_pos) -->
 <t t-set="calculatedTotalQty" t-value="0"/>
+<t t-set="calculatedTotalItem" t-value="0"/>
 <t t-if="props.orderlines">
     <t t-foreach="props.orderlines" t-as="qtyLine" t-key="'sumqty_' + qtyLine_index">
         <t t-if="qtyLine.isStorable">
             <t t-set="calculatedTotalQty" t-value="calculatedTotalQty + (qtyLine.qty * 1 || 0)"/>
+            <t t-set="calculatedTotalItem" t-value="calculatedTotalItem + 1"/>
         </t>
     </t>
 </t>
 <div>
-    <t t-esc="props.orderlines ? props.orderlines.length : 0"/> Item
+    <t t-esc="calculatedTotalItem"/> Item
     <t t-esc="Math.floor(calculatedTotalQty)"/> Pcs
 </div>
 
