@@ -1,10 +1,8 @@
 /** @odoo-module **/
 
 // Struk hasil validate dicetak 2 rangkap lewat print browser.
-// Dialog print browser tidak bisa diatur jumlah copies-nya dari JS, jadi struk
-// dicetak sebagai 2 job print terpisah (Original, lalu Copy). Tiap job dipotong
-// sendiri oleh printer thermal, tidak bergantung setting "cut per page" driver.
-// Tanpa --kiosk-printing, dialog print muncul 2 kali.
+// Dialog print browser tidak bisa diatur jumlah copies-nya dari JS, jadi isi
+// struk digandakan dalam satu job print, dipisah page break.
 // Reprint dari Ticket Screen tetap 1 rangkap.
 
 import { patch } from "@web/core/utils/patch";
@@ -24,14 +22,6 @@ function vitMarkAsCopy(root) {
     }
 }
 
-// Kosongkan area cetak. Core hanya menghapus sisa cetakan yang class-nya sama.
-function vitClearRenderContainer() {
-    const container = document.querySelector(".render-container");
-    if (container) {
-        container.replaceChildren();
-    }
-}
-
 patch(PrinterService.prototype, {
     printWeb(el) {
         if (!el) {
@@ -39,21 +29,33 @@ patch(PrinterService.prototype, {
             console.error("❌ Struk tidak bisa dicetak: hasil render kosong");
             return false;
         }
-        const copies = this.vitReceiptCopies || 1;
-        let result = true;
-        for (let i = 0; i < copies; i++) {
-            const copy = i === 0 ? el : el.cloneNode(true);
-            if (i > 0) {
-                // Job 1 = Original Receipt, job berikutnya = Copy Receipt
-                vitMarkAsCopy(copy);
-            }
-            // Kosongkan area cetak dulu, supaya tiap job hanya berisi satu struk.
-            vitClearRenderContainer();
-            // Core memanggil window.print() secara sinkron di sini, dan Chrome menunggu
-            // job ini selesai sebelum lanjut, jadi job berikutnya tidak menimpa yang ini.
-            result = super.printWeb(copy) && result;
+        // Kosongkan area cetak dulu. Core hanya menghapus sisa cetakan yang
+        // class-nya sama, jadi tanpa ini wrapper 2 rangkap sebelumnya ikut tercetak.
+        const container = document.querySelector(".render-container");
+        if (container) {
+            container.replaceChildren();
         }
-        return result;
+        const copies = this.vitReceiptCopies || 1;
+        if (copies > 1 && el) {
+            const wrapper = document.createElement("div");
+            // Wajib punya class: core membuat selector dari classList elemen ini
+            // (tanpa class jadi selector "." dan error querySelectorAll).
+            wrapper.className = "vit-receipt-copies";
+            for (let i = 0; i < copies; i++) {
+                const copy = el.cloneNode(true);
+                if (i > 0) {
+                    // Lembar 1 = Original Receipt, lembar berikutnya = Copy Receipt
+                    vitMarkAsCopy(copy);
+                }
+                if (i < copies - 1) {
+                    copy.style.breakAfter = "page";
+                    copy.style.pageBreakAfter = "always";
+                }
+                wrapper.appendChild(copy);
+            }
+            el = wrapper;
+        }
+        return super.printWeb(el);
     },
 });
 
