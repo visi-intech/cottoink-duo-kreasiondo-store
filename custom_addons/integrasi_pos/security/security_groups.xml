@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="module_category_posvit" model="ir.module.category">
+        <field name="name">POSVIT</field>
+        <field name="sequence">90</field>
+    </record>
+
+    <!-- User di grup ini tidak melihat tombol New di semua master
+         (daftar model: models/master_hide_create.py) -->
+    <record id="group_hide_master_create" model="res.groups">
+        <field name="name">Sembunyikan Tombol New di Master</field>
+        <field name="category_id" ref="module_category_posvit"/>
+    </record>
+</odoo>
