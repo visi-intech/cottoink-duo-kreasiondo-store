@@ -77,12 +77,13 @@ patch(SelectionPopup.prototype, {
                     return;
                 }
 
-                const { is_cashier, is_pic } = employeeData[0];
+                const { is_cashier, is_sales_person, is_pic } = employeeData[0];
 
-                if (!is_cashier && !is_pic) {
+                // PIC, Kasir dan Sales semuanya boleh login & bertransaksi
+                if (!is_cashier && !is_sales_person && !is_pic) {
                     await this.showErrorPopup(
-                        _t("Error: Bukan Kasir atau Salesperson"),
-                        _t("Karyawan yang dipilih bukan kasir maupun salesperson. Silakan pilih yang valid.")
+                        _t("Error: Bukan Kasir, Sales atau PIC"),
+                        _t("Karyawan yang dipilih bukan Kasir, Sales maupun PIC. Silakan pilih yang valid.")
                     );
                     return;
                 }

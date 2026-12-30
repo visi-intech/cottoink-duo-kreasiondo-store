@@ -440,7 +440,9 @@ class PosSession(models.Model):
         Cash In/Out dan Backend di menu PoS."""
         params = super()._loader_params_hr_employee()
         fields = params.setdefault('search_params', {}).setdefault('fields', [])
-        for field in ('work_email', 'mobile_phone', 'job_title', 'image_128'):
+        # is_cashier / is_sales_person / is_pic: dipakai izin Close Session di POS
+        for field in ('work_email', 'mobile_phone', 'job_title', 'image_128',
+                      'is_cashier', 'is_sales_person', 'is_pic'):
             if field not in fields:
                 fields.append(field)
         return params
