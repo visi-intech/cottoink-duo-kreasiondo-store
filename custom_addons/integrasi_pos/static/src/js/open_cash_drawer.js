@@ -613,27 +613,8 @@ patch(PaymentScreen.prototype, {
     async _finalizeValidation() {
         console.group("🔐 FINALIZE VALIDATION START");
         
-        // ========== CHECK PIC STATUS ==========
-        const cashierId = this.pos.get_cashier()?.id;
-        if (cashierId) {
-            try {
-                const employeeData = await this.orm.searchRead(
-                    "hr.employee",
-                    [["id", "=", cashierId]],
-                    ["is_pic"]
-                );
-                if (employeeData?.[0]?.is_pic) {
-                    await this.popup.add(ErrorPopup, {
-                        title: "Akses Ditolak",
-                        body: "Anda tidak dapat memvalidasi karena status Anda adalah PIC.",
-                    });
-                    console.groupEnd();
-                    return;
-                }
-            } catch (error) {
-                console.error("Error checking employee PIC status:", error);
-            }
-        }
+        // Employee PIC / Kasir / Sales semuanya boleh memvalidasi transaksi
+        // (dulu PIC ditolak di sini).
 
         // ========== VALIDATE COUPONS IS_USED STATUS ==========
         const activatedCoupons = this.currentOrder.codeActivatedCoupons || [];

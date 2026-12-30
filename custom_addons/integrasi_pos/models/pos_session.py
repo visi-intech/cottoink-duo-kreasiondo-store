@@ -440,10 +440,29 @@ class PosSession(models.Model):
         Cash In/Out dan Backend di menu PoS."""
         params = super()._loader_params_hr_employee()
         fields = params.setdefault('search_params', {}).setdefault('fields', [])
+        # Hanya field PUBLIK (ada di hr.employee.public): user POS tanpa hak HR
+        # hanya boleh membaca field publik, field lain membuat POS gagal dibuka.
         for field in ('work_email', 'mobile_phone', 'job_title', 'image_128'):
             if field not in fields:
                 fields.append(field)
         return params
+
+    # Flag karyawan (field custom, bukan publik) untuk izin Close Session di POS
+    VIT_EMPLOYEE_ROLE_FIELDS = ('is_cashier', 'is_sales_person', 'is_pic')
+
+    def _get_pos_ui_hr_employee(self, params):
+        employees = super()._get_pos_ui_hr_employee(params)
+        # Dibaca dengan sudo dan hanya 3 field ini, supaya kasir tanpa hak HR tetap bisa membuka POS
+        ids = [employee['id'] for employee in employees]
+        flags = {
+            rec['id']: rec
+            for rec in self.env['hr.employee'].sudo().browse(ids).read(list(self.VIT_EMPLOYEE_ROLE_FIELDS))
+        }
+        for employee in employees:
+            rec = flags.get(employee['id'], {})
+            for field in self.VIT_EMPLOYEE_ROLE_FIELDS:
+                employee[field] = bool(rec.get(field))
+        return employees
 
     def _loader_params_hr_employee_config_settings(self):
         return {
