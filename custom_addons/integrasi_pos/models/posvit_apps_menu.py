@@ -38,6 +38,7 @@ POSVIT_CUSTOM_APPS = (
 
 # Modul custom lain (teknis, bukan aplikasi) yang tetap boleh tampil
 POSVIT_CUSTOM_MODULES = POSVIT_CUSTOM_APPS + (
+    'auto_database_backup',
     'custom_receipts_for_pos',
     'pos_session_sequence',
     'query_deluxe',
