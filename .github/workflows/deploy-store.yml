@@ -94,6 +94,11 @@ jobs:
           if ($LASTEXITCODE -ge 8) { exit $LASTEXITCODE }   # robocopy: 0-7 = sukses
           exit 0
 
+      - name: Stop Odoo
+        run: Stop-Service -Name $env:ODOO_SERVICE -Force
+
+      # Harus SESUDAH Odoo di-stop: pip bisa meng-upgrade library (mis. cffi) yang
+      # file .pyd-nya dikunci proses Odoo yang masih jalan (WinError 5 Access is denied).
       - name: Install library Python (auto_database_backup)
         run: |
           # Library ini di-import di modul auto_database_backup; tanpa ini install modul gagal.
@@ -101,18 +106,22 @@ jobs:
           # Continue: di PowerShell 5.1 stderr native + EAP Stop dianggap error, kita cek $LASTEXITCODE sendiri
           $ErrorActionPreference = 'Continue'
           $py = "$env:ODOO_DIR\python\python.exe"
+          # Tunggu proses python Odoo benar-benar berhenti supaya file library tidak terkunci
+          for ($i = 0; $i -lt 30; $i++) {
+            $running = Get-Process python -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $py }
+            if (-not $running) { break }
+            Start-Sleep -Seconds 1
+          }
           & $py -c "import dropbox, boto3, paramiko, nextcloud_client, nextcloud" 2>$null
           if ($LASTEXITCODE -ne 0) {
             & $py -m pip install --disable-pip-version-check dropbox pyncclient boto3 nextcloud-api-wrapper paramiko
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            & $py -c "import dropbox, boto3, paramiko, nextcloud_client, nextcloud"
+            # cryptography dipakai Odoo sendiri; pastikan tetap bisa di-import sesudah upgrade cffi
+            & $py -c "import cryptography, dropbox, boto3, paramiko, nextcloud_client, nextcloud"
             exit $LASTEXITCODE
           }
           Write-Output "Library sudah terpasang"
           exit 0
-
-      - name: Stop Odoo
-        run: Stop-Service -Name $env:ODOO_SERVICE -Force
 
       - name: Install & upgrade modul
         run: |
