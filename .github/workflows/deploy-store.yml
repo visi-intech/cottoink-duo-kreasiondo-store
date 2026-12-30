@@ -42,10 +42,10 @@ jobs:
             port: 8069
           - name: Store 172.16.186.88
             label: store-186-88
-            odoo_dir: 'C:\VIT\Odoo'
-            addons_target: 'C:\VIT\cottoink-duo-kreasiondo-store\custom_addons'
+            odoo_dir: 'C:\Odoo'
+            addons_target: 'C:\Odoo\cottoink-duo-kreasiondo-store\custom_addons'
             odoo_service: 'odoo-server-17.0'
-            odoo_db: 'cdk_pim_testing'
+            odoo_db: 'cdk_pim_testing_2026'
             port: 8069
     env:
       ODOO_DIR: ${{ matrix.odoo_dir }}
