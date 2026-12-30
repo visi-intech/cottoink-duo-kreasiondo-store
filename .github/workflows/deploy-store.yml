@@ -54,7 +54,10 @@ jobs:
       ODOO_DB: ${{ matrix.odoo_db }}
       ODOO_PORT: ${{ matrix.port }}
       # Odoo hanya meng-upgrade modul yang sudah ter-install, yang belum di-skip
-      MODULES: 'integrasi_pos,integrasi_pos_loyalty,custom_receipts_for_pos,salesperson_pos_order_line,stock_no_negative,vit_ts_transfer,pos_session_sequence,web_responsive,vit_backdate,vit_pos_shipping_label,report_pos'
+      MODULES: 'integrasi_pos,integrasi_pos_loyalty,custom_receipts_for_pos,salesperson_pos_order_line,stock_no_negative,vit_ts_transfer,pos_session_sequence,web_responsive,vit_backdate,vit_pos_shipping_label,report_pos,auto_database_backup'
+      # Modul yang di-install otomatis kalau belum ter-install
+      # (-i hanya memasang modul berstatus uninstalled, yang sudah ter-install tidak disentuh)
+      INSTALL_MODULES: 'auto_database_backup'
 
     defaults:
       run:
@@ -91,14 +94,31 @@ jobs:
           if ($LASTEXITCODE -ge 8) { exit $LASTEXITCODE }   # robocopy: 0-7 = sukses
           exit 0
 
+      - name: Install library Python (auto_database_backup)
+        run: |
+          # Library ini di-import di modul auto_database_backup; tanpa ini install modul gagal.
+          # pip hanya jalan kalau ada yang belum terpasang.
+          # Continue: di PowerShell 5.1 stderr native + EAP Stop dianggap error, kita cek $LASTEXITCODE sendiri
+          $ErrorActionPreference = 'Continue'
+          $py = "$env:ODOO_DIR\python\python.exe"
+          & $py -c "import dropbox, boto3, paramiko, nextcloud_client, nextcloud" 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            & $py -m pip install --disable-pip-version-check dropbox pyncclient boto3 nextcloud-api-wrapper paramiko
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $py -c "import dropbox, boto3, paramiko, nextcloud_client, nextcloud"
+            exit $LASTEXITCODE
+          }
+          Write-Output "Library sudah terpasang"
+          exit 0
+
       - name: Stop Odoo
         run: Stop-Service -Name $env:ODOO_SERVICE -Force
 
-      - name: Upgrade modul
+      - name: Install & upgrade modul
         run: |
           & "$env:ODOO_DIR\python\python.exe" "$env:ODOO_DIR\server\odoo-bin" `
             -c "$env:ODOO_DIR\server\odoo.conf" -d $env:ODOO_DB `
-            -u $env:MODULES --stop-after-init
+            -i $env:INSTALL_MODULES -u $env:MODULES --stop-after-init
           exit $LASTEXITCODE
 
       - name: Start Odoo
