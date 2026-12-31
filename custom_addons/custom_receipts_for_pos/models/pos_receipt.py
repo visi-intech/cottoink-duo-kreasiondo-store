@@ -40,6 +40,7 @@ class PosReceipt(models.Model):
     _VIT_DEFAULT_TEMPLATE_FILES = {
         'pos_receipt_posvit_default': 'data/pos_receipt_posvit_data.xml',
         'pos_receipt_posvit_courier': 'data/pos_receipt_posvit_courier_data.xml',
+        'pos_receipt_posvit_courier80': 'data/pos_receipt_posvit_courier80_data.xml',
         'pos_receipt_design1': 'data/pos_receipt_design1_data.xml',
         'pos_receipt_design2_demo': 'data/pos_receipt_design2_data.xml',
     }
