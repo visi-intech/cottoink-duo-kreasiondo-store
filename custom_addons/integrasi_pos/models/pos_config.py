@@ -25,7 +25,9 @@ class PosConfigInherit(models.Model):
         """Compute manager PIN from system parameter"""
         config = self.env['ir.config_parameter'].sudo()
         manager_id = config.get_param('pos.manager_id')
-        manager = self.env['hr.employee'].browse(int(manager_id)) if manager_id and manager_id.isdigit() else None
+        # sudo: kasir tanpa hak HR tidak boleh membaca field privat employee (pin),
+        # tanpa sudo POS gagal dibuka ("not available on the public employee profile")
+        manager = self.env['hr.employee'].sudo().browse(int(manager_id)) if manager_id and manager_id.isdigit() else None
         manager_pin = manager.pin if manager and hasattr(manager, 'pin') else ''
 
         for record in self:

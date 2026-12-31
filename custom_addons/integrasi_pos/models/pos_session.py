@@ -490,7 +490,7 @@ class PosSession(models.Model):
                     if isinstance(rec['employee_id'], list) and len(rec['employee_id']) >= 2:
                         rec['employee_id'] = [int(rec['employee_id'][0]), str(rec['employee_id'][1])]
                     elif isinstance(rec['employee_id'], int):
-                        employee = self.env['hr.employee'].browse(rec['employee_id'])
+                        employee = self.env['hr.employee'].sudo().browse(rec['employee_id'])
                         rec['employee_id'] = [rec['employee_id'], employee.name if employee.exists() else '']
 
             _logger.info(f"✅ Loaded {len(records)} hr.employee.config.settings")
@@ -601,7 +601,7 @@ class PosSession(models.Model):
             for rec in records:
                 if rec.get('employee_id'):
                     if isinstance(rec['employee_id'], int):
-                        emp = self.env['hr.employee'].browse(rec['employee_id'])
+                        emp = self.env['hr.employee'].sudo().browse(rec['employee_id'])
                         rec['employee_id'] = [rec['employee_id'], emp.name if emp.exists() else '']
                     elif isinstance(rec['employee_id'], list) and len(rec['employee_id']) >= 2:
                         rec['employee_id'] = [int(rec['employee_id'][0]), str(rec['employee_id'][1])]
@@ -634,7 +634,9 @@ class PosSession(models.Model):
             manager = None
             if manager_id and str(manager_id).isdigit():
                 try:
-                    manager = self.env['hr.employee'].browse(int(manager_id))
+                    # sudo: kasir tanpa hak HR tidak boleh membaca manager.pin
+                    # (tanpa sudo error ini tertelan except di bawah dan semua validasi jadi False)
+                    manager = self.env['hr.employee'].sudo().browse(int(manager_id))
                     if not manager.exists():
                         manager = None
                 except Exception:

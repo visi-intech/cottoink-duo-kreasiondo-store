@@ -63,11 +63,11 @@ patch(SelectionPopup.prototype, {
 
         if (selectedItem && selectedItem.item && selectedItem.item.id && isProbablyEmployee) {
             try {
-                const employeeData = await this.orm.searchRead(
-                    "hr.employee",
-                    [["id", "=", selectedItem.item.id]],
-                    ["is_cashier", "is_sales_person", "is_pic"]
-                );
+                // Flag diambil dari data employee yang sudah dimuat POS (dibaca server dengan sudo
+                // di pos_session._get_pos_ui_hr_employee). Jangan searchRead hr.employee di sini:
+                // kasir tanpa hak HR tidak boleh membaca field privat dan login akan gagal.
+                const loadedEmployee = this.pos.employee_by_id?.[selectedItem.item.id];
+                const employeeData = loadedEmployee ? [loadedEmployee] : [];
 
                 if (!employeeData.length) {
                     await this.showErrorPopup(
