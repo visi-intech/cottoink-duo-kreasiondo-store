@@ -439,7 +439,19 @@ class PosSession(models.Model):
         Tanpa 'role', kasir Manager pun tidak melihat Close Session,
         Cash In/Out dan Backend di menu PoS."""
         params = super()._loader_params_hr_employee()
-        fields = params.setdefault('search_params', {}).setdefault('fields', [])
+        search_params = params.setdefault('search_params', {})
+        config = self.config_id
+        # Bawaan pos_hr hanya membatasi karyawan kalau "Basic rights" terisi; kalau
+        # Basic kosong, SEMUA karyawan company tampil walaupun "Advanced rights" terisi.
+        # Di sini: Basic kosong + Advanced terisi -> yang tampil hanya Advanced
+        # (+ karyawan milik user pembuka sesi). Keduanya kosong -> tetap semua (bawaan).
+        if config.module_pos_hr and not config.basic_employee_ids and config.advanced_employee_ids:
+            search_params['domain'] = [
+                '&', ('company_id', '=', config.company_id.id),
+                '|', ('user_id', '=', self.user_id.id),
+                ('id', 'in', config.advanced_employee_ids.ids),
+            ]
+        fields = search_params.setdefault('fields', [])
         # Hanya field PUBLIK (ada di hr.employee.public): user POS tanpa hak HR
         # hanya boleh membaca field publik, field lain membuat POS gagal dibuka.
         for field in ('work_email', 'mobile_phone', 'job_title', 'image_128'):
