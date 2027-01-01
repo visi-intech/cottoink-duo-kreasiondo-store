@@ -9,6 +9,7 @@ from odoo.exceptions import UserError
 # key preview -> method builder
 REPORT_TABLES = {
     'hourly': '_table_hourly',
+    'sales_staff': '_table_sales_staff',  # sales_report_sales_staff.py
 }
 
 
