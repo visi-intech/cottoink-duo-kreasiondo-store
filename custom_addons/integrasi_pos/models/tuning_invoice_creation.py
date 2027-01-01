@@ -5,6 +5,14 @@ class PosOrderOptimized(models.Model):
     _inherit = "pos.order"
 
     @api.model
+    def create_from_ui(self, orders, draft=False):
+        """Validate dari POS: invoice tetap dibuat dan diposting, tapi PDF invoice + email
+        tidak dibuat di sini. Tanpa queue_job keduanya jalan sinkron (wkhtmltopdf) dan
+        membuat Validate lambat (~3,7 detik jadi ~1 detik). PDF tetap bisa dibuat dari
+        form invoice kalau dibutuhkan."""
+        return super(PosOrderOptimized, self.with_context(generate_pdf=False)).create_from_ui(orders, draft=draft)
+
+    @api.model
     def _prepare_invoice_lines(self):
         """
         Override to optimize invoice line preparation by batching operations

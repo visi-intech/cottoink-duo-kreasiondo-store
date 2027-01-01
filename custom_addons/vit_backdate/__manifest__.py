@@ -10,6 +10,8 @@ Backdate (port dari versi Odoo 19 ke Odoo 17):
 - Picking lain (Receipt, Internal, TS, Goods Receipt/Issue): opt-in lewat
   "Backdate Date Done" (otomatis tercentang kalau Scheduled Date diubah ke hari yang
   sudah lewat dari form).
+- Physical Inventory (stock.quant): Accounting Date di hari yang sudah lewat ->
+  stock move, move line, dan valuation layer ikut tanggal tersebut (23:59:59 WIB).
 """,
     'author': 'VISI',
     'depends': ['sale_stock', 'stock_account', 'account'],
