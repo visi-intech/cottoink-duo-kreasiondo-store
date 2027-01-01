@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!--
-        Template struk POSVIT 80mm versi Courier (monospace tebal 9pt, lebar 72mm) untuk printer 80mm.
-        Salinan POSVIT 58mm Courier; font dibuat bold + stroke lebih tebal supaya tidak tipis di thermal.
+        Template struk POSVIT 80mm versi Courier (monospace 9pt, lebar 72mm) untuk printer 80mm.
+        Salinan POSVIT 58mm Courier; font tidak bold, stroke tipis supaya tidak pudar di thermal.
+        Struk di tengah kertas dan tanpa margin atas (@page margin 0).
         noupdate="1": record dibuat saat install/upgrade pertama, setelah itu isinya
         tidak ditimpa upgrade. Untuk menerapkan versi terbaru dari file ini pakai
         tombol "Muat Template Default" di form template.
@@ -12,21 +13,29 @@
         <record id="pos_receipt_posvit_courier80" model="pos.receipt">
             <field name="name">POSVIT 80mm Courier</field>
             <field name="design_receipt"><![CDATA[
-<div class="pos-receipt" style="width:72mm;max-width:72mm;margin:0;padding:1mm;background:#fff;color:#000;font-family:'Lucida Console',Consolas,'Courier New',monospace;font-size:9pt;font-weight:bold;">
+<div class="pos-receipt" style="width:72mm;max-width:72mm;margin:0 auto;padding:0 1mm 1mm 1mm;background:#fff;color:#000;font-family:'Lucida Console',Consolas,'Courier New',monospace;font-size:9pt;font-weight:normal;">
 
 <style>
+/* Tanpa margin halaman print: struk mulai dari atas kertas */
+@page { margin: 0; }
+@media print {
+    html, body { margin:0 !important; padding:0 !important; }
+    .pos-receipt { margin:0 auto !important; padding-top:0 !important; }
+}
 .pos-receipt,
 .pos-receipt * {
     font-family:'Lucida Console',Consolas,'Courier New',monospace !important;
     font-size:9pt !important;
-    font-weight:bold !important;
+    font-weight:normal !important;
     color:#000000 !important;
     text-shadow:none !important;
-    -webkit-text-stroke:0.3px #000000;
+    -webkit-text-stroke:0.15px #000000;
 }
 .pos-receipt {
     line-height:1.4 !important;
     background:#ffffff !important;
+    margin-left:auto !important;
+    margin-right:auto !important;
 }
 .pos-receipt img {
     -webkit-text-stroke:0;
