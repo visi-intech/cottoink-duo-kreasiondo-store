@@ -57,6 +57,7 @@ class PosReceipt(models.Model):
     def _compute_is_vit_default_template(self):
         for rec in self:
             rec.is_vit_default_template = bool(rec.id and rec._vit_default_xmlid_name())
+            print(rec)
 
     def action_vit_load_default_template(self):
         """Isi Receipt XML dengan versi terbaru dari file data modul.
